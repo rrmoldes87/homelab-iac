@@ -1,0 +1,126 @@
+date: '2026-11-29'
+summary: Full homelab applications update across VM103 and standalone LXCs (with pre-upd-20261129
+  snapshots and DB backups)
+snapshots:
+  name: pre-upd-20261129
+  created_on:
+  - VM103
+  - CT110
+  - CT111
+  - CT122
+  - CT123
+  - CT124
+  - CT130
+  - CT131
+  - CT132
+  - CT141
+  - CT145
+  - CT147
+  - CT148
+  - CT151
+  - CT152
+  - CT154
+  file_db_backups_on:
+  - CT144 (/opt/open-webui/data/webui.db.bak-20261129)
+  - CT146 (/root/backups/immich-pg-20261129.sql.gz)
+  - CT153 (/opt/jellyfin/compose.yaml.bak-20261129)
+lote_1_docker_latest:
+  CT151_homelab_ops:
+  - wallos
+  - victorialogs
+  - healthchecks
+  - paperless-ai
+  CT154_homelab_apps:
+  - speedtest-tracker
+  - jackett
+  - pairdrop
+  CT141_obsidian_web:
+  - obsidian (in-place image replace)
+  CT145_paperless:
+  - paperless-ngx
+  - postgres:16-alpine
+  - redis:7-alpine
+lote_2_vm103_compose_core:
+  updated_stacks: 20
+  highlights:
+    forgejo: 15.0.2 -> 15.0.12 (15-rootless)
+    prometheus: v3.5.0 -> v3.16.0
+    grafana: 12.1.1 -> 12.4.16
+    alertmanager: v0.28.1 -> v0.35.1
+    node_exporter: v1.9.1 -> v1.13.1
+    nextcloud: 35.0.0 (digest refreshed on 35)
+    pinned_digest_updates:
+    - aria2 (ariang)
+    - audiobookshelf
+    - bazarr
+    - defectdojo (django+nginx)
+    - gatus
+    - jellyfin
+    - lidarr
+    - mealie
+    - ntfy
+    - prowlarr
+    - qbittorrent
+    - qdrant
+    - radarr
+    - searxng
+    - sonarr
+    - stirling-pdf
+    - tei
+lote_3_native_lxcs:
+  CT110_glance: updated + glance.env restored from snapshot
+  CT111_vaultwarden: already latest 1.37.5
+  CT122_uptimekuma: rootfs +2G (39% used), RAM 1024M, updated to 2.5.12 + Node 22
+  CT123_homelable: updated (temp 2048M build, restored to 1024M)
+  CT124_n8n: 2.22.4 -> 2.49.8
+  CT130_131_132_technitium_ha: rolling update 132->131->130 to v15.6.2 (0 DNS downtime)
+  CT144_open_webui: updated to 0.13.5 + migrated 39 non-JSON legacy config rows in
+    webui.db
+lote_4_critical:
+  CT153_jellyfin_igpu: updated digest b1004453 -> 1c60c32d
+  CT146_immich: v2.7.5 -> v3.4.2 + v3-openvino (vchord 0.4.3 verified, pg_dumpall
+    21MB saved)
+  CT147_authentik: 2026.8.0 -> 2026.8.7
+  CT148_CT152_traefik_ha: migrated static.yaml + dynamic.yaml (stripped legacy k8s
+    observability.metadata) and upgraded CT148+CT152 to v3.8.0; sync-traefik-backup.py
+    updated to YAML support; requires dynamic.json -> dynamic.yaml migration before
+    upgrading)
+lote_5_remaining_and_pve:
+  VM103_standalone:
+    dtrack_frontend: updated to 4.14.7 (sha256:3ca8ca16)
+    blackbox_exporter: v0.25.0 -> v0.29.1
+    cadvisor: gcr.io/cadvisor/cadvisor:v0.49.1 -> ghcr.io/google/cadvisor:v0.61.1
+    vector_logs: 0.44.0-alpine -> latest-alpine (VM103, CT151, CT153, CT154)
+    diun_and_dozzle_agent: verified up-to-date
+  proxmox_ve_hosts:
+    jupiter_saturno_urano: pve-manager 9.2.24 -> 9.3.1 (dist-upgrade, no reboot; new
+      kernel 7.0.14-31/30 pending reboot window)
+  intentionally_untouched:
+  - databases (postgres/redis/valkey major versions)
+  - jellyseerr (2.7.3-deprecated; needs manual migration to Seerr)
+  - UI appliances (HAOS VM107, TrueNAS VM108, OPNsense)
+lote_6_appliances:
+  VM107_homeassistant:
+    snapshot: pre-upd-20261129
+    ha_core: 2026.9.4 -> 2026.11.3
+    haos: 18.3 -> 18.4 (docker 29.8.2)
+    addons:
+      core_matter_server: 9.2.0 -> 9.3.0
+      core_configurator: 6.1.0 -> 6.3.1
+  VM108_truenas:
+    config_backup: urano:/root/backups/truenas-freenas-v1.db.bak-20261129
+    version: TrueNAS-25.04.2.4 -> TrueNAS-25.04.2.6 (ZFS Boot Environment 25.04.2.6)
+    nfs_protocol: paused homelab-remediator, stopped PBS CT113 + NFS stacks, lazy-unmounted
+      NFS across Saturno/Jupiter/Urano/VM103, rebooted cleanly, remounted NFS and
+      verified PBS datastore + Immich + Jellyfin + Audiobookshelf + Aria2
+lote_7_hardening_and_fixes:
+  gatus_58_of_58: CT152 check updated from :8080/ping to :8082/metrics -> 58/58 UP
+  traefik_forwardauth: added maxResponseBodySize=1048576 on CT148 + synced to CT152
+    (0 warnings, 0 errors)
+  diun_ntfy: dedicated least-privilege ntfy user diun (write-only homelab-updates)
+    + 0600 env_file on CT151 & VM103, live test verified
+  hermes_ct142: all 5 crons moved to openrouter/free (eliminates Gemini 20 req/day
+    429); TimeoutStopSec=220; patched hermes-recovery-verify.py SQLite WAL/close bug
+    -> 1296 files / 4 DBs remote restore verified
+  ct141_disk: expanded rootfs 10G -> 14G (62% used)
+  vm103_nfs_soft: audiobookshelf & aria2 NFS mounts switched from hard to soft,timeo=30,retrans=2
