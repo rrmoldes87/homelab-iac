@@ -1,0 +1,17 @@
+[Unit]
+Description=Technitium DNS HA Read-Only Prometheus Exporter
+After=network-online.target
+
+[Service]
+Type=simple
+User=<TU_USUARIO>
+ExecStart=/usr/bin/python3 /opt/homelab-technitium-exporter/exporter.py
+Restart=always
+RestartSec=5
+MemoryMax=48M
+CPUQuota=10%
+NoNewPrivileges=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
