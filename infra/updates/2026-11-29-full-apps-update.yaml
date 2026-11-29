@@ -132,3 +132,8 @@ lote_8_seerr_migration:
   backup: VM103:/root/backups/jellyseerr-data-20261129.tar.gz
   verified: HTTP 200 /api/v1/status v3.5.2, UID 1000:1000, init=true, Gatus 58/58
     UP
+
+lote_9_observability_v2_polish:
+  alertmanager_and_ntfy_bridge: added TechnitiumDNSNodeDown to allowlists and reloaded both services
+  grafana_provisioning: created empty provisioning/plugins and provisioning/alerting dirs (0 boot errors)
+  glance_ct110: renamed Jellyseerr -> Seerr and added direct bookmarks for the 3 new SRE Grafana dashboards
