@@ -1,0 +1,1939 @@
+http:
+  routers:
+    actual-budget:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("actual.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: actual-budget
+      middlewares:
+      - compress
+      - security-headers
+    aria2-canonical:
+      entryPoints:
+      - websecure
+      rule: Host(`aria2.<TU_DOMINIO>`)
+      service: aria2
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      middlewares:
+      - security-headers
+      - rate-limit
+    aria2-lan:
+      entryPoints:
+      - websecure
+      rule: Host("aria2.lan.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 49
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: aria2
+      middlewares:
+      - security-headers
+      - rate-limit
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+    audiobookshelf:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("audiobooks.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 50
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: audiobookshelf
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    authentik:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("authentik.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 49
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: authentik
+      middlewares:
+      - security-headers
+      - rate-limit
+    authentik-auth:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("auth.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: authentik
+      middlewares:
+      - compress
+      - security-headers
+    bazarr:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("bazarr.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: bazarr
+      middlewares:
+      - compress
+      - security-headers
+    code-server:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("code.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: code-server
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    defectdojo:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("dojo.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 10
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: defectdojo
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    defectdojo-api:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("dojo.<TU_DOMINIO>") && PathPrefix("/api")
+      priority: 100
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: defectdojo
+      middlewares:
+      - compress
+      - security-headers
+    dtrack:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("dtrack.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: dtrack-frontend
+      middlewares:
+      - compress
+      - security-headers
+    dtrack-api:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("dtrack.<TU_DOMINIO>") && PathPrefix("/api")
+      priority: 49
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: dtrack-api
+      middlewares:
+      - compress
+      - security-headers
+    forgejo:
+      entryPoints:
+      - websecure
+      rule: Host("forgejo.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 47
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: forgejo
+      middlewares:
+      - compress
+      - security-headers
+    gatus:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("status.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: gatus
+      middlewares:
+      - compress
+      - security-headers
+    glance:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("glance.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: glance
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    glance-home:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("home.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: glance
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    haos:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("haos.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: haos
+      middlewares:
+      - compress
+      - security-headers
+    hermes:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("hermes.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: hermes
+      middlewares:
+      - compress
+      - security-headers
+    homeassistant:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("homeassistant.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 53
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: haos
+      middlewares:
+      - compress
+      - security-headers
+    homebox:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("homebox.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 47
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: homebox
+      middlewares:
+      - compress
+      - security-headers
+    homelab-apps-excalidraw:
+      entryPoints:
+      - websecure
+      rule: Host(`draw.<TU_DOMINIO>`)
+      service: homelab-apps-excalidraw
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-apps-jackett:
+      entryPoints:
+      - websecure
+      rule: Host(`jackett.<TU_DOMINIO>`)
+      service: homelab-apps-jackett
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-apps-kavita:
+      entryPoints:
+      - websecure
+      rule: Host(`books.<TU_DOMINIO>`)
+      service: homelab-apps-kavita
+      middlewares:
+      - security-headers
+      tls: {}
+    homelab-apps-lubelogger:
+      entryPoints:
+      - websecure
+      rule: Host(`garage.<TU_DOMINIO>`)
+      service: homelab-apps-lubelogger
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-apps-pairdrop:
+      entryPoints:
+      - websecure
+      rule: Host(`drop.<TU_DOMINIO>`)
+      service: homelab-apps-pairdrop
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-apps-pingvin:
+      entryPoints:
+      - websecure
+      rule: Host(`share.<TU_DOMINIO>`)
+      service: homelab-apps-pingvin
+      middlewares:
+      - security-headers
+      tls: {}
+    homelab-apps-speedtest:
+      entryPoints:
+      - websecure
+      rule: Host(`speedtest.<TU_DOMINIO>`)
+      service: homelab-apps-speedtest
+      middlewares:
+      - security-headers
+      tls: {}
+    homelab-changedetection:
+      entryPoints:
+      - websecure
+      rule: Host(`changedetection.lan.<TU_DOMINIO>`)
+      service: homelab-changedetection
+      middlewares:
+      - homelab-linkding-internal
+      - security-headers
+      tls: {}
+    homelab-freshrss:
+      entryPoints:
+      - websecure
+      rule: Host(`freshrss.lan.<TU_DOMINIO>`)
+      service: homelab-freshrss
+      middlewares:
+      - homelab-linkding-internal
+      - security-headers
+      tls: {}
+    homelab-linkding:
+      entryPoints:
+      - websecure
+      rule: Host(`linkding.lan.<TU_DOMINIO>`)
+      service: homelab-linkding
+      middlewares:
+      - homelab-linkding-internal
+      - security-headers
+      tls: {}
+    homelab-monitoring-grafana:
+      entryPoints:
+      - websecure
+      rule: Host(`grafana.<TU_DOMINIO>`)
+      service: homelab-monitoring-grafana
+      tls: {}
+      middlewares:
+      - security-headers
+      - rate-limit
+    homelab-monitoring-ntfy:
+      entryPoints:
+      - websecure
+      rule: Host(`ntfy.<TU_DOMINIO>`)
+      service: homelab-monitoring-ntfy
+      tls: {}
+      middlewares:
+      - security-headers
+      - rate-limit
+    homelab-ops-beszel:
+      entryPoints:
+      - websecure
+      rule: Host(`beszel.<TU_DOMINIO>`)
+      service: homelab-ops-beszel
+      middlewares:
+      - security-headers
+      tls: {}
+    homelab-ops-dockge:
+      entryPoints:
+      - websecure
+      rule: Host(`dockge.<TU_DOMINIO>`)
+      service: homelab-ops-dockge
+      middlewares:
+      - security-headers
+      tls: {}
+    homelab-ops-dozzle:
+      entryPoints:
+      - websecure
+      rule: Host(`dozzle.<TU_DOMINIO>`)
+      service: homelab-ops-dozzle
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-ops-healthchecks:
+      entryPoints:
+      - websecure
+      rule: Host(`hc.<TU_DOMINIO>`)
+      service: homelab-ops-healthchecks
+      middlewares:
+      - security-headers
+      tls: {}
+    homelab-ops-logs:
+      entryPoints:
+      - websecure
+      rule: Host(`logs.<TU_DOMINIO>`)
+      service: homelab-ops-logs
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-ops-netalertx:
+      entryPoints:
+      - websecure
+      rule: Host(`netalertx.<TU_DOMINIO>`)
+      service: homelab-ops-netalertx
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-ops-paperless-ai:
+      entryPoints:
+      - websecure
+      rule: Host(`paperless-ai.<TU_DOMINIO>`)
+      service: homelab-ops-paperless-ai
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-ops-scrutiny:
+      entryPoints:
+      - websecure
+      rule: Host(`scrutiny.<TU_DOMINIO>`)
+      service: homelab-ops-scrutiny
+      middlewares:
+      - authentik-sso
+      - security-headers
+      tls: {}
+    homelab-ops-wallos:
+      entryPoints:
+      - websecure
+      rule: Host(`wallos.<TU_DOMINIO>`)
+      service: homelab-ops-wallos
+      middlewares:
+      - security-headers
+      tls: {}
+    homelable:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("homelable.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 49
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: homelable
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    immich:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("immich.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: immich
+      middlewares:
+      - compress
+      - security-headers
+    it-tools:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("tools.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 45
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: it-tools
+      middlewares:
+      - compress
+      - security-headers
+    jellyfin:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("jellyfin.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 48
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: jellyfin
+      middlewares:
+      - compress
+      - security-headers
+    jellyseerr:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("jellyseerr.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 50
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: jellyseerr
+      middlewares:
+      - compress
+      - security-headers
+    lidarr:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("lidarr.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: lidarr
+      middlewares:
+      - compress
+      - security-headers
+    mealie:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("mealie.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: mealie
+      middlewares:
+      - compress
+      - security-headers
+    n8n:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("n8n.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 43
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: n8n
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    n8n-webhook:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("n8n.<TU_DOMINIO>") && PathPrefix("/webhook")
+      priority: 50
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: n8n
+      middlewares:
+      - compress
+      - security-headers
+    n8n-webhook-test:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("n8n.<TU_DOMINIO>") && PathPrefix("/webhook-test")
+      priority: 55
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: n8n
+      middlewares:
+      - compress
+      - security-headers
+    nextcloud:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("nextcloud.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 49
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: nextcloud
+      middlewares:
+      - security-headers
+    obsidian:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("obsidian.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 48
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: obsidian
+      middlewares:
+      - compress
+      - security-headers
+    openwebui:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("openwebui.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 49
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: openwebui
+      middlewares:
+      - compress
+      - security-headers
+    openwebui-ai:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("ai.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 42
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: openwebui
+      middlewares:
+      - compress
+      - security-headers
+    openwebui-chat:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("chat.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: openwebui
+      middlewares:
+      - compress
+      - security-headers
+    paperless:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("paperless.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 49
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: paperless
+      middlewares:
+      - compress
+      - security-headers
+    pbs:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("pbs.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 43
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: pbs
+      middlewares:
+      - security-headers
+      - rate-limit
+    prowlarr:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("prowlarr.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 48
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: prowlarr
+      middlewares:
+      - compress
+      - security-headers
+    pve-jupiter:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("jupiter.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 47
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: pve-jupiter
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    pve-saturno:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("saturno.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 47
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: pve-saturno
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    pve-urano:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("urano.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 45
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: pve-urano
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    qbittorrent:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("qbittorrent.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 51
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: qbittorrent
+      middlewares:
+      - compress
+      - security-headers
+    radarr:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("radarr.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: radarr
+      middlewares:
+      - compress
+      - security-headers
+    romifleur:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("roms.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: romifleur
+      middlewares:
+      - compress
+      - security-headers
+    searxng:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("search.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: searxng
+      middlewares:
+      - compress
+      - security-headers
+    sonarr:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("sonarr.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 46
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: sonarr
+      middlewares:
+      - compress
+      - security-headers
+    stirling-pdf:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("pdf.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 43
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: stirling-pdf
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    syncthing:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("syncthing.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 49
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: syncthing
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    technitium-dns:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("dns.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 43
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: technitium-dns
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    term:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("term.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: term
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    traefik-dashboard:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("traefik.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 47
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: api@internal
+      middlewares:
+      - authentik-sso
+      - traefik-dashboard-redirect
+    truenas:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("truenas.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 47
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: truenas
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    uptime-kuma:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("kuma.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 44
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: uptime-kuma
+      middlewares:
+      - authentik-sso
+      - compress
+      - security-headers
+    vaultwarden:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("vaultwarden.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 51
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: vaultwarden
+      middlewares:
+      - compress
+      - security-headers
+    vaultwarden-vault:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("vault.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 45
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: vaultwarden
+      middlewares:
+      - compress
+      - security-headers
+  services:
+    actual-budget:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18107
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    aria2:
+      loadBalancer:
+        servers:
+        - url: https://127.0.0.1:18443
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+        serversTransport: strict-ee353e2fa20e
+    audiobookshelf:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18093
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    authentik:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.95:9000
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    bazarr:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18097
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    code-server:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.156:8080
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    defectdojo:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18108
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    dtrack-api:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18106
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    dtrack-frontend:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18084
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    forgejo:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18116
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    gatus:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18089
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    glance:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.159:8080
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    haos:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.163:8123
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    hermes:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.155:9119
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    homebox:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18088
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    homelab-apps-excalidraw:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.93:8083
+        passHostHeader: true
+    homelab-apps-jackett:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.93:9117
+        passHostHeader: true
+    homelab-apps-kavita:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.93:5000
+        passHostHeader: true
+    homelab-apps-lubelogger:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.93:8082
+        passHostHeader: true
+    homelab-apps-pairdrop:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.93:3002
+        passHostHeader: true
+    homelab-apps-pingvin:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.93:3003
+        passHostHeader: true
+    homelab-apps-speedtest:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.93:8081
+        passHostHeader: true
+    homelab-changedetection:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18141
+        passHostHeader: true
+    homelab-freshrss:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18142
+        passHostHeader: true
+    homelab-linkding:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18140
+        passHostHeader: true
+    homelab-monitoring-grafana:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18300
+        passHostHeader: true
+    homelab-monitoring-ntfy:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18080
+        passHostHeader: true
+    homelab-ops-beszel:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:8090
+        passHostHeader: true
+    homelab-ops-dockge:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:5001
+        passHostHeader: true
+    homelab-ops-dozzle:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:8080
+        passHostHeader: true
+    homelab-ops-healthchecks:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:8095
+        passHostHeader: true
+    homelab-ops-logs:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:9428
+        passHostHeader: true
+    homelab-ops-netalertx:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:20211
+        passHostHeader: true
+    homelab-ops-paperless-ai:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:3005
+        passHostHeader: true
+    homelab-ops-scrutiny:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:8085
+        passHostHeader: true
+    homelab-ops-wallos:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:8282
+        passHostHeader: true
+    homelable:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.213:3000
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    immich:
+      loadBalancer:
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+        servers:
+        - url: http://192.168.1.94:2283
+    it-tools:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18081
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    jellyfin:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.99:8096
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    jellyseerr:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18091
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    lidarr:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18096
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    mealie:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18087
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    n8n:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.214:5678
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    nextcloud:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18111
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    obsidian:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.154:3000
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    openwebui:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.174:8080
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    paperless:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.175:8000
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    pbs:
+      loadBalancer:
+        servers:
+        - url: https://192.168.1.176:8007
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+        serversTransport: strict-62271d2fabea
+    prowlarr:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18092
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    pve-jupiter:
+      loadBalancer:
+        servers:
+        - url: https://192.168.1.200:8006
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+        serversTransport: strict-830741f0d104
+    pve-saturno:
+      loadBalancer:
+        servers:
+        - url: https://192.168.1.210:8006
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+        serversTransport: strict-f4735053aafa
+    pve-urano:
+      loadBalancer:
+        servers:
+        - url: https://192.168.1.221:8006
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+        serversTransport: strict-fe450535e7ee
+    qbittorrent:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18098
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    radarr:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18095
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    romifleur:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18086
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    searxng:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18083
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    sonarr:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18094
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    stirling-pdf:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.92:18085
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    syncthing:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.153:8384
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    technitium-dns:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.171:5380
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    term:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.156:7681
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    truenas:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.157:80
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    uptime-kuma:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.212:3001
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+    vaultwarden:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.170:8000
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: 100ms
+  middlewares:
+    authentik-sso:
+      forwardAuth:
+        address: http://192.168.1.95:9000/outpost.goauthentik.io/auth/traefik
+        trustForwardHeader: true
+        authResponseHeaders:
+        - X-authentik-username
+        - X-authentik-groups
+        - X-authentik-email
+        - X-authentik-name
+        - X-authentik-uid
+        - X-authentik-jwt
+        maxBodySize: -1
+        maxResponseBodySize: 1048576
+    compress:
+      compress:
+        minResponseBodyBytes: 256
+        encodings:
+        - gzip
+        - br
+        - zstd
+    homelab-linkding-internal:
+      ipAllowList:
+        sourceRange:
+        - 192.168.1.0/24
+        - 100.64.0.0/10
+        - 127.0.0.1/32
+    rate-limit:
+      rateLimit:
+        average: 100
+        period: 1s
+        burst: 50
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        sslRedirect: true
+    traefik-dashboard-redirect:
+      redirectRegex:
+        regex: ^https?://traefik.<TU_DOMINIO>/?$
+        replacement: https://traefik.<TU_DOMINIO>/dashboard/
+  serversTransports:
+    strict-ee353e2fa20e:
+      serverName: aria2.<TU_DOMINIO>
+      rootCAs:
+      - /etc/traefik/upstream-ca/ee353e2fa20e.pem
+    strict-830741f0d104:
+      serverName: 127.0.0.1
+      rootCAs:
+      - /etc/traefik/upstream-ca/830741f0d104.pem
+    strict-62271d2fabea:
+      serverName: 127.0.0.1
+      rootCAs:
+      - /etc/traefik/upstream-ca/62271d2fabea.pem
+    strict-f4735053aafa:
+      serverName: 127.0.0.1
+      rootCAs:
+      - /etc/traefik/upstream-ca/f4735053aafa.pem
+    strict-fe450535e7ee:
+      serverName: 127.0.0.1
+      rootCAs:
+      - /etc/traefik/upstream-ca/fe450535e7ee.pem
+tls:
+  certificates:
+  - certFile: /etc/traefik/certs/1c8d2009712e492785c4770603dda67ecbeb3a2f0ee1d1d2a68eaa5694823f5f.crt
+    keyFile: /etc/traefik/certs/1c8d2009712e492785c4770603dda67ecbeb3a2f0ee1d1d2a68eaa5694823f5f.key
+  - certFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.crt
+    keyFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.crt
+        keyFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.key
