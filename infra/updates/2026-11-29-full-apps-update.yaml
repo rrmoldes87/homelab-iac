@@ -124,3 +124,11 @@ lote_7_hardening_and_fixes:
     -> 1296 files / 4 DBs remote restore verified
   ct141_disk: expanded rootfs 10G -> 14G (62% used)
   vm103_nfs_soft: audiobookshelf & aria2 NFS mounts switched from hard to soft,timeo=30,retrans=2
+lote_8_seerr_migration:
+  service: homelab-jellyseerr (VM103)
+  from: fallenbagel/jellyseerr:2.7.3-deprecated
+  to: ghcr.io/seerr-team/seerr@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
+    (v3.5.2)
+  backup: VM103:/root/backups/jellyseerr-data-20261129.tar.gz
+  verified: HTTP 200 /api/v1/status v3.5.2, UID 1000:1000, init=true, Gatus 58/58
+    UP
