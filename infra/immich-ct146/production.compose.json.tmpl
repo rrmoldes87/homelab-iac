@@ -1,0 +1,71 @@
+{
+  "services": {
+    "db": {
+      "image": "ghcr.io/immich-app/postgres@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
+      "environment": {
+        "POSTGRES_USER": "postgres",
+        "POSTGRES_PASSWORD": "<IMMICH_DB_PASSWORD>",
+        "POSTGRES_DB": "immich",
+        "POSTGRES_INITDB_ARGS": "--data-checksums",
+        "DB_STORAGE_TYPE": "SSD"
+      },
+      "volumes": ["immich-db-rehearsal:/var/lib/postgresql/data"],
+      "mem_limit": "768m",
+      "networks": ["dbnet"],
+      "restart": "unless-stopped"
+    },
+    "server": {
+      "image": "ghcr.io/immich-app/immich-server@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd",
+      "restart": "unless-stopped",
+      "networks": ["dbnet", "front"],
+      "environment": {
+        "DB_HOSTNAME": "db",
+        "DB_USERNAME": "postgres",
+        "DB_PASSWORD": "<IMMICH_DB_PASSWORD>",
+        "DB_DATABASE_NAME": "immich",
+        "REDIS_HOSTNAME": "redis",
+        "IMMICH_MACHINE_LEARNING_URL": "http://machine-learning:3003",
+        "UPLOAD_LOCATION": "/data",
+        "IMMICH_HOST": "0.0.0.0",
+        "IMMICH_PORT": "2283",
+        "TZ": "Europe/Madrid"
+      },
+      "ports": ["2283:2283"],
+      "volumes": ["/data:/data"],
+      "devices": ["/dev/dri:/dev/dri"],
+      "group_add": ["44", "992"],
+      "mem_limit": "1536m"
+    },
+    "redis": {
+      "image": "docker.io/valkey/valkey:9",
+      "restart": "unless-stopped",
+      "networks": ["dbnet", "front"],
+      "environment": {},
+      "volumes": ["immich-valkey:/data"],
+      "mem_limit": "256m"
+    },
+    "machine-learning": {
+      "image": "ghcr.io/immich-app/immich-machine-learning:v3-openvino",
+      "restart": "unless-stopped",
+      "networks": ["dbnet", "front"],
+      "environment": {
+        "TRANSFORMERS_CACHE": "/cache",
+        "MACHINE_LEARNING_CACHE_FOLDER": "/cache",
+        "IMMICH_PORT": "3003"
+      },
+      "volumes": ["immich-ml-cache-production:/cache"],
+      "devices": ["/dev/dri:/dev/dri"],
+      "group_add": ["44", "992"],
+      "mem_limit": "2560m"
+    }
+  },
+  "volumes": {
+    "immich-db-rehearsal": {},
+    "immich-valkey": {},
+    "immich-ml-cache-production": {}
+  },
+  "networks": {
+    "dbnet": {"internal": true},
+    "front": {}
+  }
+}

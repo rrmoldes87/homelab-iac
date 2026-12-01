@@ -1,0 +1,12 @@
+[Unit]
+Description=Immich nightly VLM Spanish photo captioner (Intel iGPU Vulkan, ephemeral)
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/immich-vlm/api.env
+Environment=MAX_ASSETS=100
+ExecStart=/usr/bin/python3 /opt/immich-vlm/caption_nightly.py
+Nice=10
+TimeoutStartSec=3600

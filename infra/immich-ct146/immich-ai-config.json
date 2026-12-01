@@ -1,0 +1,34 @@
+{
+  "machineLearning": {
+    "enabled": true,
+    "clip": {
+      "enabled": true,
+      "modelName": "nllb-clip-base-siglip__v1"
+    },
+    "facialRecognition": {
+      "enabled": true,
+      "modelName": "antelopev2",
+      "minScore": 0.7,
+      "maxDistance": 0.5,
+      "minFaces": 3
+    },
+    "ocr": {
+      "enabled": true,
+      "modelName": "LATIN__PP-OCRv5_mobile",
+      "maxResolution": 736,
+      "minDetectionScore": 0.5,
+      "minRecognitionScore": 0.8
+    }
+  },
+  "ffmpeg": {
+    "accel": "qsv",
+    "accelDecode": true,
+    "preferredHwDevice": "/dev/dri/renderD128"
+  },
+  "lxc_passthrough": {
+    "memory_mb": 6144,
+    "cores": 4,
+    "dev0": "/dev/dri/renderD128,gid=992,mode=0666",
+    "dev1": "/dev/dri/card0,gid=44,mode=0666"
+  }
+}
