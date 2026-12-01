@@ -163,6 +163,19 @@ def main():
     if res.get("result") != "saved":
         raise RuntimeError(f"OPNsense rejected certificate update: {res}")
 
+
+    pin_file = "/home/<TU_USUARIO>/.config/homelab-monitoring/opnsense.sha256"
+    if os.path.isdir(os.path.dirname(pin_file)):
+        with open(pin_file, "w", encoding="utf-8") as pf:
+            pf.write(lfp.lower() + "\n")
+        try:
+            import pwd
+            u = pwd.getpwnam("<TU_USUARIO>")
+            os.chown(pin_file, u.pw_uid, u.pw_gid)
+            os.chmod(pin_file, 0o600)
+        except Exception:
+            pass
+
     # Reload ONLY webgui daemon (lighttpd closes the connection on reload — expected!)
     try:
         restarted = opn_api("core/service/restart/webgui", auth_hdr, method="POST", body={}, verify=False)

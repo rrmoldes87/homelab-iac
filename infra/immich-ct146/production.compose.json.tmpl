@@ -77,7 +77,8 @@
         "MACHINE_LEARNING_CACHE_FOLDER": "/cache",
         "IMMICH_PORT": "3003",
         "MACHINE_LEARNING_MODEL_INTRA_OP_THREADS": "4",
-        "MACHINE_LEARNING_MODEL_INTER_OP_THREADS": "1"
+        "MACHINE_LEARNING_MODEL_INTER_OP_THREADS": "1",
+        "MACHINE_LEARNING_MODEL_TTL": "120"
       },
       "volumes": [
         "immich-ml-cache-production:/cache"
@@ -89,7 +90,7 @@
         "44",
         "992"
       ],
-      "mem_limit": "2560m"
+      "mem_limit": "4096m"
     }
   },
   "volumes": {

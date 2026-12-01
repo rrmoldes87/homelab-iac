@@ -26,7 +26,7 @@
     "preferredHwDevice": "/dev/dri/renderD128"
   },
   "lxc_passthrough": {
-    "memory_mb": 6144,
+    "memory_mb": 8192,
     "cores": 4,
     "dev0": "/dev/dri/renderD128,gid=992,mode=0666"
   },
