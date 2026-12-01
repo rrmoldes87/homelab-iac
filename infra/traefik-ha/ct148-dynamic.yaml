@@ -802,14 +802,14 @@ http:
       - websecure
       rule: Host("n8n.<TU_DOMINIO>") && PathPrefix("/webhook")
       priority: 50
-      tls:
+      tls: &id001
         certResolver: cloudflare
         domains:
         - main: <TU_DOMINIO>
           sans:
           - '*.<TU_DOMINIO>'
           - '*.lan.<TU_DOMINIO>'
-      observability:
+      observability: &id002
         accessLogs: true
         metrics: true
         tracing: true
@@ -1407,6 +1407,19 @@ http:
       - homelab-linkding-internal
       - security-headers
       tls: {}
+    n8n-webhook-homelab-lan:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("n8n.<TU_DOMINIO>") && (PathPrefix("/webhook/homelab-") || PathPrefix("/webhook-test/homelab-"))
+      priority: 70
+      tls: *id001
+      observability: *id002
+      service: n8n
+      middlewares:
+      - lan-only
+      - compress
+      - security-headers
   services:
     actual-budget:
       loadBalancer:
@@ -1955,6 +1968,14 @@ http:
           - 127.0.0.1/32
           - 192.168.1.1/32
           httpTimeoutSeconds: 5
+    lan-only:
+      ipAllowList:
+        sourceRange:
+        - 127.0.0.1/32
+        - 192.168.1.0/24
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 100.64.0.0/10
   serversTransports:
     strict-ee353e2fa20e:
       serverName: aria2.<TU_DOMINIO>
