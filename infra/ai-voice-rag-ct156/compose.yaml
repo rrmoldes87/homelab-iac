@@ -35,6 +35,7 @@ services:
       - "0.0.0.0"
       - --port
       - "8081"
+      - --metrics
       - --no-ui
 
   reranker-bge-v2-m3:
@@ -71,6 +72,7 @@ services:
       - "0.0.0.0"
       - --port
       - "8082"
+      - --metrics
       - --no-ui
 
   wyoming-whisper:

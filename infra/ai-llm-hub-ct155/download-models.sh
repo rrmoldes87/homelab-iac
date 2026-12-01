@@ -19,10 +19,14 @@ dl() {
 
 dl "Qwen3-4B-Instruct-2507-Q4_K_M.gguf" \
    "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+dl "Qwen3-0.6B-Q4_K_M.gguf" \
+   "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf"
 dl "gemma-3-4b-it-Q4_K_M.gguf" \
    "https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf"
 dl "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf" \
    "https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf"
+dl "Qwen2.5-Coder-0.5B-Instruct-Q8_0.gguf" \
+   "https://huggingface.co/bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-0.5B-Instruct-Q8_0.gguf"
 dl "Qwen3-VL-4B-Instruct-Q4_K_M.gguf" \
    "https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3-VL-4B-Instruct-Q4_K_M.gguf"
 dl "mmproj-Qwen3-VL-4B-BF16.gguf" \

@@ -1,0 +1,11 @@
+[Unit]
+Description=Linkding AI Auto-Tagger via Local Vulkan LLM (CT 155)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/homelab-ops/linkding.env
+ExecStart=/usr/bin/python3 /opt/homelab-ops/aiops/linkding_ai_autotag.py
+Nice=10
+TimeoutStartSec=180

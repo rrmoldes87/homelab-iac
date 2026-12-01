@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Nightly VLM photo captioner for Immich using centralized ai-llama-swap (CT 155, qwen3-vl-4b on Intel Iris Xe)."""
+"""Nightly VLM photo captioner for Immich using centralized Urano Vulkan LLM Hub (CT 155, qwen3-vl-4b)."""
 import argparse
 import base64
 import json
 import os
+import sys
 import time
+import urllib.error
 import urllib.request
 
-VLM_ENDPOINT = os.environ.get("VLM_ENDPOINT", "http://192.168.1.91:8080/v1/chat/completions")
+VLM_API_URL = os.environ.get("VLM_API_URL", "http://192.168.1.91:8080/v1/chat/completions")
 VLM_MODEL = os.environ.get("VLM_MODEL", "qwen3-vl-4b")
+VLM_API_KEY = os.environ.get("VLM_API_KEY", "local-homelab")
 DEFAULT_LIMIT = int(os.environ.get("MAX_ASSETS", "100"))
 ENV_FILE = os.environ.get("IMMICH_ENV_FILE", "/etc/immich-vlm/api.env")
 
@@ -86,12 +89,14 @@ def caption_image(img_bytes: bytes) -> str:
         "temperature": 0.2,
     }
     req = urllib.request.Request(
-        VLM_ENDPOINT,
+        VLM_API_URL,
         data=json.dumps(payload).encode("utf-8"),
         method="POST",
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {VLM_API_KEY}",
+        },
     )
-    # First call may trigger on-demand load in ai-llama-swap (timeout 180s)
     with urllib.request.urlopen(req, timeout=180) as r:
         res = json.loads(r.read().decode("utf-8"))
     text = (res["choices"][0]["message"]["content"] or "").strip()
@@ -100,7 +105,7 @@ def caption_image(img_bytes: bytes) -> str:
     return " ".join(text.split())
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT)
     parser.add_argument("--dry-run", action="store_true")
@@ -111,9 +116,9 @@ def main():
     api_key = env["IMMICH_API_KEY"]
 
     assets = find_uncaptioned_assets(base_url, api_key, args.limit)
-    print(f"[immich-vlm] Found {len(assets)} uncaptioned photos -> {VLM_ENDPOINT} ({VLM_MODEL})", flush=True)
+    print(f"[immich-vlm] Found {len(assets)} uncaptioned photos (limit={args.limit}, dry_run={args.dry_run}, hub={VLM_API_URL}, model={VLM_MODEL})", flush=True)
     if not assets:
-        return
+        return 0
 
     ok, err = 0, 0
     for idx, asset in enumerate(assets, 1):
@@ -135,8 +140,10 @@ def main():
         except Exception as e:
             err += 1
             print(f"  [{idx}/{len(assets)}] {fname}: ERROR {e}", flush=True)
-    print(f"[immich-vlm] Done: ok={ok}, errors={err}. (ai-llama-swap auto-unloads after TTL 300s)", flush=True)
+
+    print(f"[immich-vlm] Done: ok={ok}, errors={err}. Hub CT155 auto-unloads model after 300s idle.", flush=True)
+    return 0 if ok > 0 or err == 0 else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

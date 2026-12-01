@@ -239,11 +239,21 @@
             "https://auth.<TU_DOMINIO>/",
             "https://vaultwarden.<TU_DOMINIO>/",
             "https://jellyfin.<TU_DOMINIO>/health",
-            "https://immich.<TU_DOMINIO>/",
+            "https://immich.<TU_DOMINIO>/api/server/ping",
             "https://haos.<TU_DOMINIO>/",
-            "https://forgejo.<TU_DOMINIO>/",
+            "https://forgejo.<TU_DOMINIO>/api/v1/version",
             "https://nextcloud.<TU_DOMINIO>/status.php",
-            "https://glance.<TU_DOMINIO>/"
+            "https://glance.<TU_DOMINIO>/",
+            "https://grafana.<TU_DOMINIO>/api/health",
+            "https://status.<TU_DOMINIO>/health",
+            "https://kuma.<TU_DOMINIO>/",
+            "https://paperless.<TU_DOMINIO>/",
+            "https://n8n.<TU_DOMINIO>/healthz",
+            "https://jellyseerr.<TU_DOMINIO>/api/v1/status",
+            "https://audiobooks.<TU_DOMINIO>/healthcheck",
+            "https://actual.<TU_DOMINIO>/",
+            "https://mealie.<TU_DOMINIO>/",
+            "https://search.<TU_DOMINIO>/"
           ]
         }
       ],
@@ -278,7 +288,10 @@
       "static_configs": [
         {
           "targets": [
-            "192.168.1.53"
+            "192.168.1.53",
+            "192.168.1.171",
+            "192.168.1.172",
+            "192.168.1.166"
           ]
         }
       ],
@@ -298,6 +311,50 @@
         {
           "target_label": "__address__",
           "replacement": "homelab-blackbox:9115"
+        }
+      ]
+    },
+    {
+      "job_name": "technitium-dns",
+      "scrape_interval": "30s",
+      "static_configs": [
+        {
+          "targets": [
+            "192.168.1.155:9811"
+          ]
+        }
+      ]
+    },
+    {
+      "job_name": "ai-llm-hub-ct155",
+      "scrape_interval": "30s",
+      "metrics_path": "/metrics",
+      "static_configs": [
+        {
+          "targets": [
+            "192.168.1.91:8080"
+          ],
+          "labels": {
+            "node": "urano",
+            "service": "ai-llm-hub"
+          }
+        }
+      ]
+    },
+    {
+      "job_name": "ai-voice-rag-ct156",
+      "scrape_interval": "30s",
+      "metrics_path": "/metrics",
+      "static_configs": [
+        {
+          "targets": [
+            "192.168.1.90:8081",
+            "192.168.1.90:8082"
+          ],
+          "labels": {
+            "node": "jupiter",
+            "service": "ai-voice-rag"
+          }
         }
       ]
     }

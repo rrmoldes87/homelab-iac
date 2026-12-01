@@ -10,10 +10,8 @@ ui:
 endpoints:
 - name: OPNSense Firewall
   group: Infraestructura & Red
-  url: https://192.168.1.1
+  url: https://router.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
 - name: Technitium DNS
@@ -346,7 +344,7 @@ endpoints:
   - '[STATUS] < 500'
 - name: Traefik HA Backup (CT152)
   group: Infraestructura & Red
-  url: http://192.168.1.98:8080/ping
+  url: http://192.168.1.98:8082/metrics
   interval: 60s
   conditions:
   - '[STATUS] == 200'
@@ -428,3 +426,27 @@ endpoints:
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+- name: AI LLM Hub (llama-swap CT155)
+  group: Productividad & IA
+  url: http://192.168.1.91:8080/v1/models
+  interval: 30s
+  conditions:
+  - '[STATUS] == 200'
+- name: AI Embeddings BGE-M3 (CT156)
+  group: Productividad & IA
+  url: http://192.168.1.90:8081/health
+  interval: 30s
+  conditions:
+  - '[STATUS] == 200'
+- name: AI Reranker BGE-v2-M3 (CT156)
+  group: Productividad & IA
+  url: http://192.168.1.90:8082/health
+  interval: 30s
+  conditions:
+  - '[STATUS] == 200'
+- name: AI Voice Bridge Wyoming (CT156)
+  group: Productividad & IA
+  url: http://192.168.1.90:8083/health
+  interval: 30s
+  conditions:
+  - '[STATUS] == 200'
