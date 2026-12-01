@@ -1,0 +1,10 @@
+[Unit]
+Description=Run OPNsense Read-Only SecOps Local AI Digest daily at 07:45 Europe/Madrid
+
+[Timer]
+OnCalendar=*-*-* 07:45:00 Europe/Madrid
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target

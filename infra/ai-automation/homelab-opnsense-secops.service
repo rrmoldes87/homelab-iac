@@ -1,0 +1,12 @@
+[Unit]
+Description=Homelab OPNsense Read-Only SecOps Local AI Digest (Qwen3-4B via Traefik HA)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=<TU_USUARIO>
+Group=<TU_USUARIO>
+ExecStart=/usr/bin/python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/infra/ai-automation/opnsense_secops_digest.py
+Nice=10
+TimeoutStartSec=240
