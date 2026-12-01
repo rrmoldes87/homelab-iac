@@ -109,8 +109,7 @@ services:
     image: rhasspy/wyoming-openwakeword:latest
     container_name: ai-wyoming-openwakeword
     restart: unless-stopped
-    ports:
-      - "10400:10400"
+    network_mode: host
     mem_limit: 512m
     command:
       - --preload-model
