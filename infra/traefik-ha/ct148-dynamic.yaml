@@ -1935,7 +1935,7 @@ http:
         passHostHeader: true
         responseForwarding:
           flushInterval: -1ms
-        serversTransport: pikvm-tls
+        serversTransport: strict-pikvm
   middlewares:
     authentik-sso:
       forwardAuth:
@@ -2029,8 +2029,10 @@ http:
       serverName: 127.0.0.1
       rootCAs:
       - /etc/traefik/upstream-ca/fe450535e7ee.pem
-    pikvm-tls:
-      insecureSkipVerify: true
+    strict-pikvm:
+      serverName: pikvm.<TU_DOMINIO>
+      rootCAs:
+      - /etc/traefik/upstream-ca/pikvm.pem
 tls:
   certificates:
   - certFile: /etc/traefik/certs/1c8d2009712e492785c4770603dda67ecbeb3a2f0ee1d1d2a68eaa5694823f5f.crt
