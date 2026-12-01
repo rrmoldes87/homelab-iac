@@ -1,14 +1,19 @@
 {
   "uid": "homelab-opnsense-telegraf-iac",
-  "title": "OPNsense Firewall & Gateway (Telegraf)",
+  "title": "Homelab · OPNsense Firewall",
   "tags": [
     "homelab",
+    "opnsense",
+    "firewall",
+    "telegraf",
     "iac"
   ],
   "timezone": "browser",
-  "schemaVersion": 39,
-  "version": 1,
+  "schemaVersion": 40,
+  "version": 2,
   "refresh": "30s",
+  "editable": false,
+  "graphTooltip": 1,
   "time": {
     "from": "now-6h",
     "to": "now"
@@ -16,215 +21,1111 @@
   "panels": [
     {
       "id": 1,
-      "type": "stat",
-      "title": "OPNsense Target UP",
+      "type": "row",
+      "title": "Estado del Firewall y Gateway Perimetral",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 6,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "up{job=\"opnsense-telegraf\"}"
-        }
-      ]
+        "w": 24,
+        "h": 1
+      }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "CPU Activa (%)",
-      "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
+      "title": "OPNsense Telegraf",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "homelab-prometheus"
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        }
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "100 - avg(cpu_usage_idle{job=\"opnsense-telegraf\",cpu=\"cpu-total\"})"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "up{job=\"opnsense-telegraf\"}",
+          "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "wideLayout": true
+      }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "RAM Usada (%)",
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
+      "title": "Uptime",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "homelab-prometheus"
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        }
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 5,
+        "h": 4
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "mem_used_percent{job=\"opnsense-telegraf\"}"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "system_uptime{job=\"opnsense-telegraf\"}",
+          "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "wideLayout": true
+      }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Disco RaÃ­z Usado (%)",
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
+      "title": "Temperatura CPU",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "homelab-prometheus"
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        }
+      "gridPos": {
+        "x": 9,
+        "y": 1,
+        "w": 5,
+        "h": 4
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "max(disk_used_percent{job=\"opnsense-telegraf\",path=\"/\"})"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "homelab_ha_infrastructure_sensor{sensor=\"sensor.opnsense_temp_zone_0\"}",
+          "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 75
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "wideLayout": true
+      }
     },
     {
       "id": 5,
-      "type": "timeseries",
-      "title": "CPU OPNsense (User/System/IRQ)",
-      "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
+      "type": "stat",
+      "title": "Load Average (1m)",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "homelab-prometheus"
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        }
+      "gridPos": {
+        "x": 14,
+        "y": 1,
+        "w": 5,
+        "h": 4
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "cpu_usage_user{job=\"opnsense-telegraf\",cpu=\"cpu-total\"} or cpu_usage_system{job=\"opnsense-telegraf\",cpu=\"cpu-total\"}",
-          "legendFormat": "{{__name__}}"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "system_load1{job=\"opnsense-telegraf\"}",
+          "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "wideLayout": true
+      }
     },
     {
       "id": 6,
-      "type": "timeseries",
-      "title": "TrÃ¡fico RX/TX por Interfaz (bytes/s)",
-      "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
-        "h": 8
-      },
+      "type": "stat",
+      "title": "Drops / Errores Red (5m)",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "homelab-prometheus"
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps"
-        }
+      "gridPos": {
+        "x": 19,
+        "y": 1,
+        "w": 5,
+        "h": 4
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "rate(net_bytes_recv{job=\"opnsense-telegraf\",interface=~\"igc.*|pppoe.*|wg.*\"}[5m]) or rate(net_bytes_sent{job=\"opnsense-telegraf\",interface=~\"igc.*|pppoe.*|wg.*\"}[5m])",
-          "legendFormat": "{{__name__}} {{interface}}"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "sum(rate(net_drop_in{job=\"opnsense-telegraf\"}[5m]) + rate(net_drop_out{job=\"opnsense-telegraf\"}[5m]) + rate(net_err_in{job=\"opnsense-telegraf\"}[5m]) + rate(net_err_out{job=\"opnsense-telegraf\"}[5m]))",
+          "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "wideLayout": true
+      }
     },
     {
       "id": 7,
-      "type": "timeseries",
-      "title": "Load Average OPNsense",
+      "type": "row",
+      "title": "Recursos de Sistema (Relojes y Memoria FreeBSD)",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "system_load1{job=\"opnsense-telegraf\"} or system_load5{job=\"opnsense-telegraf\"}",
-          "legendFormat": "{{__name__}}"
-        }
-      ]
+        "y": 5,
+        "w": 24,
+        "h": 1
+      }
     },
     {
       "id": 8,
-      "type": "timeseries",
-      "title": "Errores/Drops Red OPNsense",
-      "gridPos": {
-        "x": 12,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
+      "type": "gauge",
+      "title": "CPU Activa (%)",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "homelab-prometheus"
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "pps"
-        }
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 5,
+        "h": 7
       },
       "targets": [
         {
-          "refId": "A",
-          "expr": "rate(net_drop_in{job=\"opnsense-telegraf\"}[5m]) + rate(net_drop_out{job=\"opnsense-telegraf\"}[5m])",
-          "legendFormat": "{{interface}}"
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "100 - avg(cpu_usage_idle{job=\"opnsense-telegraf\",cpu=\"cpu-total\"})",
+          "refId": "A"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      }
+    },
+    {
+      "id": 9,
+      "type": "gauge",
+      "title": "RAM Usada (%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 6,
+        "w": 5,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "mem_used_percent{job=\"opnsense-telegraf\"}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      }
+    },
+    {
+      "id": 10,
+      "type": "gauge",
+      "title": "Disco Raíz / (%)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 6,
+        "w": 5,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "max(disk_used_percent{job=\"opnsense-telegraf\",path=\"/\"})",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      }
+    },
+    {
+      "id": 11,
+      "type": "piechart",
+      "title": "Desglose de Memoria FreeBSD",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 6,
+        "w": 9,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "mem_active{job=\"opnsense-telegraf\"}",
+          "refId": "A",
+          "legendFormat": "Active",
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "mem_wired{job=\"opnsense-telegraf\"}",
+          "refId": "B",
+          "legendFormat": "Wired (Kernel/ZFS)",
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "mem_inactive{job=\"opnsense-telegraf\"}",
+          "refId": "C",
+          "legendFormat": "Inactive",
+          "instant": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "mem_free{job=\"opnsense-telegraf\"}",
+          "refId": "D",
+          "legendFormat": "Free",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "row",
+      "title": "Tráfico de Red WAN, VPN y LAN",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 13,
+      "type": "bargauge",
+      "title": "Ancho de Banda Actual por Interfaz (RX + TX)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 9,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "(rate(net_bytes_recv{job=\"opnsense-telegraf\"}[5m]) + rate(net_bytes_sent{job=\"opnsense-telegraf\"}[5m])) * 8",
+          "refId": "A",
+          "legendFormat": "{{interface}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 200000000
+              },
+              {
+                "color": "red",
+                "value": 700000000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "auto"
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Tráfico WAN (pppoe0) y WireGuard (wg0) — RX / TX",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 14,
+        "w": 15,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "rate(net_bytes_recv{job=\"opnsense-telegraf\",interface=~\"pppoe0|wg0\"}[5m]) * 8",
+          "refId": "A",
+          "legendFormat": "RX {{interface}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "rate(net_bytes_sent{job=\"opnsense-telegraf\",interface=~\"pppoe0|wg0\"}[5m]) * 8",
+          "refId": "B",
+          "legendFormat": "TX {{interface}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 25,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "Detalle CPU, Carga y Tráfico LAN",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "CPU Breakdown (User / System / IRQ)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "cpu_usage_user{job=\"opnsense-telegraf\",cpu=\"cpu-total\"}",
+          "refId": "A",
+          "legendFormat": "User"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "cpu_usage_system{job=\"opnsense-telegraf\",cpu=\"cpu-total\"}",
+          "refId": "B",
+          "legendFormat": "System"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "cpu_usage_irq{job=\"opnsense-telegraf\",cpu=\"cpu-total\"}",
+          "refId": "C",
+          "legendFormat": "IRQ"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 35,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Tráfico Interfaces LAN / VLAN (bps)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "rate(net_bytes_recv{job=\"opnsense-telegraf\",interface=~\"igc.*|vlan.*\"}[5m]) * 8",
+          "refId": "A",
+          "legendFormat": "RX {{interface}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "rate(net_bytes_sent{job=\"opnsense-telegraf\",interface=~\"igc.*|vlan.*\"}[5m]) * 8",
+          "refId": "B",
+          "legendFormat": "TX {{interface}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Load Average (1m / 5m / 15m)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "system_load1{job=\"opnsense-telegraf\"}",
+          "refId": "A",
+          "legendFormat": "Load 1m"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "system_load5{job=\"opnsense-telegraf\"}",
+          "refId": "B",
+          "legendFormat": "Load 5m"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "system_load15{job=\"opnsense-telegraf\"}",
+          "refId": "C",
+          "legendFormat": "Load 15m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Drops y Errores de Paquetes por Interfaz",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "homelab-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "rate(net_drop_in{job=\"opnsense-telegraf\"}[5m])",
+          "refId": "A",
+          "legendFormat": "Drop IN {{interface}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "rate(net_drop_out{job=\"opnsense-telegraf\"}[5m])",
+          "refId": "B",
+          "legendFormat": "Drop OUT {{interface}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "homelab-prometheus"
+          },
+          "expr": "rate(net_err_in{job=\"opnsense-telegraf\"}[5m]) + rate(net_err_out{job=\"opnsense-telegraf\"}[5m])",
+          "refId": "C",
+          "legendFormat": "Err {{interface}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "spanNulls": true,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     }
   ]
 }
