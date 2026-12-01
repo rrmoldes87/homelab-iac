@@ -253,7 +253,8 @@
             "https://audiobooks.<TU_DOMINIO>/healthcheck",
             "https://actual.<TU_DOMINIO>/",
             "https://mealie.<TU_DOMINIO>/",
-            "https://search.<TU_DOMINIO>/"
+            "https://search.<TU_DOMINIO>/",
+            "https://pikvm.<TU_DOMINIO>/login/"
           ]
         }
       ],

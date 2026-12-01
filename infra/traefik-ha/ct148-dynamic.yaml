@@ -1420,6 +1420,29 @@ http:
       - lan-only
       - compress
       - security-headers
+    pikvm:
+      entryPoints:
+      - web
+      - websecure
+      rule: Host("pikvm.<TU_DOMINIO>") && PathPrefix("/")
+      priority: 45
+      tls:
+        certResolver: cloudflare
+        domains:
+        - main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
+      observability:
+        accessLogs: true
+        metrics: true
+        tracing: true
+        traceVerbosity: minimal
+      service: pikvm
+      middlewares:
+      - lan-only
+      - security-headers
+      - rate-limit
   services:
     actual-budget:
       loadBalancer:
@@ -1904,6 +1927,15 @@ http:
         service: homelab-ai-llm-primary
         fallback: homelab-ai-llm-fallback
         healthCheck: {}
+    pikvm:
+      loadBalancer:
+        servers:
+        - url: https://192.168.1.143
+        strategy: wrr
+        passHostHeader: true
+        responseForwarding:
+          flushInterval: -1ms
+        serversTransport: pikvm-tls
   middlewares:
     authentik-sso:
       forwardAuth:
@@ -1997,6 +2029,8 @@ http:
       serverName: 127.0.0.1
       rootCAs:
       - /etc/traefik/upstream-ca/fe450535e7ee.pem
+    pikvm-tls:
+      insecureSkipVerify: true
 tls:
   certificates:
   - certFile: /etc/traefik/certs/1c8d2009712e492785c4770603dda67ecbeb3a2f0ee1d1d2a68eaa5694823f5f.crt

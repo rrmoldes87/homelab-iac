@@ -42,6 +42,13 @@ endpoints:
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
+- name: PiKVM
+  group: Infraestructura & Red
+  url: https://pikvm.<TU_DOMINIO>/login/
+  interval: 30s
+  conditions:
+  - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Forgejo Git
   group: Plataforma & Observabilidad
   url: https://forgejo.<TU_DOMINIO>/
