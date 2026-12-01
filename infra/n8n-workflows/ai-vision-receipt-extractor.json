@@ -1,0 +1,91 @@
+{
+  "id": "homelabAiVisionReceipt",
+  "name": "Homelab — Vision Receipt & Warranty Extractor (Qwen3-VL-4B)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Receipt Photo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homelab-receipt-vision",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Build VLM Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300],
+      "parameters": {
+        "jsCode": "const bin = $input.first().binary?.data;\nif (!bin) throw new Error('Missing binary file field: data');\nconst mime = bin.mimeType || 'image/jpeg';\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst b64 = buf.toString('base64');\nreturn [{ json: { payload: { model: 'qwen3-vl-4b', temperature: 0.1, max_tokens: 300, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }, { type: 'text', text: 'Extrae los datos de este ticket, factura o garantía y devuelve SOLO JSON válido con: {\"comercio\": string, \"fecha\": \"YYYY-MM-DD\", \"importe_total\": number, \"moneda\": \"EUR\", \"categoria\": \"supermercado|hogar|tecnologia|transporte|salud|otros\", \"garantia_meses\": number|null, \"resumen\": \"frase corta en español\"}.' }] }] } } }];"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Analyze via Urano Qwen3-VL-4B",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.1.91:8080/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer local-homelab" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": { "timeout": 180000 }
+      }
+    },
+    {
+      "id": "4",
+      "name": "Parse Receipt JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300],
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.choices?.[0]?.message?.content || '{}';\nconst m = raw.match(/\\{[\\s\\S]*\\}/);\nlet parsed = { raw };\ntry { parsed = JSON.parse(m ? m[0] : raw); } catch {}\nconst msg = `Comercio: ${parsed.comercio || '?'}\\nFecha: ${parsed.fecha || '?'}\\nImporte: ${parsed.importe_total ?? '?'} ${parsed.moneda || 'EUR'}\\nCategoría: ${parsed.categoria || '?'}\\nGarantía: ${parsed.garantia_meses ? parsed.garantia_meses + ' meses' : 'N/A'}\\nResumen: ${parsed.resumen || ''}`;\nreturn [{ json: { receipt: parsed, message: msg } }];"
+      }
+    },
+    {
+      "id": "5",
+      "name": "Notify Ntfy Receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.1.92:18080/homelab-alerts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Title", "value": "Ticket / Garantía Extraído (Qwen3-VL-4B)" },
+            { "name": "Priority", "value": "2" },
+            { "name": "Tags", "value": "receipt,camera" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $json.message }}"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Receipt Photo": { "main": [[{ "node": "Build VLM Payload", "type": "main", "index": 0 }]] },
+    "Build VLM Payload": { "main": [[{ "node": "Analyze via Urano Qwen3-VL-4B", "type": "main", "index": 0 }]] },
+    "Analyze via Urano Qwen3-VL-4B": { "main": [[{ "node": "Parse Receipt JSON", "type": "main", "index": 0 }]] },
+    "Parse Receipt JSON": { "main": [[{ "node": "Notify Ntfy Receipt", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

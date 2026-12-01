@@ -28,6 +28,7 @@ ssh saturno '
   pct set 141 --startup "order=4"
   pct set 143 --startup "order=4"
   pct set 101 --startup "order=4"
+  pct set 157 --startup "order=4"
 '
 ssh jupiter '
   pct set 130 --startup "order=1,up=15"

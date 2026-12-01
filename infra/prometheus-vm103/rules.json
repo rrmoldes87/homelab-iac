@@ -338,6 +338,76 @@
           "annotations": {
             "summary": "VictoriaLogs activo pero sin ingesta durante 15m"
           }
+        },
+        {
+          "alert": "TechnitiumDNSNodeDown",
+          "expr": "technitium_dns_node_up == 0 or probe_success{job=\"blackbox-dns\"} == 0",
+          "for": "2m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Nodo Technitium DNS caido ({{ $labels.node }}{{ $labels.instance }})",
+            "description": "Un nodo del cluster Technitium DNS HA no responde a consultas o API."
+          }
+        }
+      ]
+    },
+    {
+      "name": "homelab-ai-cluster",
+      "interval": "30s",
+      "rules": [
+        {
+          "alert": "HomelabAILlmHubDown",
+          "expr": "up{job=\"ai-llm-hub-ct155\"} == 0",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "scope": "homelab-ai"
+          },
+          "annotations": {
+            "summary": "CT 155 AI LLM Hub (Urano Vulkan) caido",
+            "description": "El hub llama-swap en 192.168.1.91:8080 lleva mas de 2 minutos sin responder."
+          }
+        },
+        {
+          "alert": "HomelabAIVoiceRagDown",
+          "expr": "up{job=\"ai-voice-rag-ct156\"} == 0",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "scope": "homelab-ai"
+          },
+          "annotations": {
+            "summary": "CT 156 AI Voice & RAG (Jupiter) caido",
+            "description": "El endpoint {{ $labels.instance }} en Jupiter lleva mas de 2 minutos sin responder."
+          }
+        },
+        {
+          "alert": "HomelabAIBatchSaturnoDown",
+          "expr": "up{job=\"ai-batch-saturno-ct157\"} == 0",
+          "for": "3m",
+          "labels": {
+            "severity": "warning",
+            "scope": "homelab-ai"
+          },
+          "annotations": {
+            "summary": "CT 157 AI Batch & Subtitles (Saturno) caido",
+            "description": "El nodo batch/fallback de IA en 192.168.1.89:8080 lleva mas de 3 minutos caido."
+          }
+        },
+        {
+          "alert": "HomelabAIQueueDeferredHigh",
+          "expr": "llamacpp:requests_deferred > 5",
+          "for": "5m",
+          "labels": {
+            "severity": "warning",
+            "scope": "homelab-ai"
+          },
+          "annotations": {
+            "summary": "Cola de inferencia alta en {{ $labels.instance }}",
+            "description": "Mas de 5 peticiones diferidas en cola durante 5 minutos en {{ $labels.instance }}."
+          }
         }
       ]
     }

@@ -14,6 +14,7 @@ endpoints:
   interval: 30s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Technitium DNS
   group: Infraestructura & Red
   url: http://192.168.1.171:5380
@@ -24,324 +25,296 @@ endpoints:
   group: Infraestructura & Red
   url: https://traefik.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: TrueNAS SCALE
   group: Infraestructura & Red
   url: https://truenas.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Proxmox Backup Server (PBS)
   group: Infraestructura & Red
   url: https://pbs.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Forgejo Git
   group: Plataforma & Observabilidad
   url: https://forgejo.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Grafana
   group: Plataforma & Observabilidad
   url: https://grafana.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Ntfy Push
   group: Plataforma & Observabilidad
   url: https://ntfy.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Home Assistant
   group: DomÃ³tica & Seguridad
   url: https://haos.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Vaultwarden
   group: DomÃ³tica & Seguridad
   url: https://vaultwarden.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Authentik SSO
   group: DomÃ³tica & Seguridad
   url: https://auth.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Uptime Kuma
   group: DomÃ³tica & Seguridad
   url: https://kuma.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Glance Dashboard
   group: DomÃ³tica & Seguridad
   url: https://glance.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Homelable
   group: DomÃ³tica & Seguridad
   url: https://homelable.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: n8n Workflows
   group: DomÃ³tica & Seguridad
   url: https://n8n.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Open WebUI AI
   group: Productividad & IA
   url: https://ai.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Obsidian Web
   group: Productividad & IA
   url: https://obsidian.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Paperless-ngx
   group: Productividad & IA
   url: https://paperless.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Nextcloud Hub
   group: Productividad & IA
   url: https://nextcloud.<TU_DOMINIO>/status.php
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Immich Photos
   group: Productividad & IA
   url: https://immich.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: VS Code Web
   group: Productividad & IA
   url: https://code.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Actual Budget
   group: Productividad & IA
   url: https://actual.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Homebox
   group: Productividad & IA
   url: https://homebox.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Mealie Recetas
   group: Productividad & IA
   url: https://mealie.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: SearXNG BÃºsqueda
   group: Productividad & IA
   url: https://search.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: IT-Tools Dev
   group: Productividad & IA
   url: https://tools.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Stirling-PDF
   group: Productividad & IA
   url: https://pdf.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Jellyfin
   group: Media & Descargas
   url: https://jellyfin.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Jellyseerr
   group: Media & Descargas
   url: https://jellyseerr.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Sonarr
   group: Media & Descargas
   url: https://sonarr.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Radarr
   group: Media & Descargas
   url: https://radarr.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Lidarr
   group: Media & Descargas
   url: https://lidarr.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Bazarr
   group: Media & Descargas
   url: https://bazarr.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Prowlarr
   group: Media & Descargas
   url: https://prowlarr.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: qBittorrent
   group: Media & Descargas
   url: https://qbittorrent.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Audiobookshelf
   group: Media & Descargas
   url: https://audiobooks.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Romifleur Retro
   group: Media & Descargas
   url: https://roms.<TU_DOMINIO>/
   interval: 30s
-  client:
-    insecure: true
   conditions:
   - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Beszel
   group: Plataforma & Observabilidad
   url: https://beszel.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Dozzle Logs
   group: Plataforma & Observabilidad
   url: https://dozzle.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: VictoriaLogs
   group: Plataforma & Observabilidad
   url: https://logs.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Dockge
   group: Plataforma & Observabilidad
   url: https://dockge.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Scrutiny SMART
   group: Plataforma & Observabilidad
   url: https://scrutiny.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: NetAlertX
   group: Plataforma & Observabilidad
   url: https://netalertx.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Speedtest Tracker
   group: Plataforma & Observabilidad
   url: https://speedtest.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Traefik HA Backup (CT152)
   group: Infraestructura & Red
   url: http://192.168.1.98:8082/metrics
@@ -354,78 +327,91 @@ endpoints:
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Paperless-AI
   group: Productividad & IA
   url: https://paperless-ai.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Linkding
   group: Productividad & IA
   url: https://linkding.lan.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: FreshRSS
   group: Productividad & IA
   url: https://freshrss.lan.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: ChangeDetection
   group: Productividad & IA
   url: https://changedetection.lan.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Excalidraw
   group: Productividad & IA
   url: https://draw.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: PairDrop
   group: Productividad & IA
   url: https://drop.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Pingvin Share
   group: Productividad & IA
   url: https://share.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Kavita Libros
   group: Productividad & IA
   url: https://books.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Wallos Suscripciones
   group: DomÃ³tica & Seguridad
   url: https://wallos.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: LubeLogger VehÃ­culos
   group: DomÃ³tica & Seguridad
   url: https://garage.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Healthchecks Cron
   group: Plataforma & Observabilidad
   url: https://hc.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Jackett
   group: Media & Descargas
   url: https://jackett.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
+  - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: AI LLM Hub (llama-swap CT155)
   group: Productividad & IA
   url: http://192.168.1.91:8080/v1/models
@@ -448,5 +434,17 @@ endpoints:
   group: Productividad & IA
   url: http://192.168.1.90:8083/health
   interval: 30s
+  conditions:
+  - '[STATUS] == 200'
+- name: AI Batch LLM (CT157 Saturno)
+  group: Productividad & IA
+  url: http://192.168.1.89:8080/v1/models
+  interval: 60s
+  conditions:
+  - '[STATUS] == 200'
+- name: AI Whisper Subtitles (CT157 Saturno)
+  group: Productividad & IA
+  url: http://192.168.1.89:9000/openapi.json
+  interval: 60s
   conditions:
   - '[STATUS] == 200'
