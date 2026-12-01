@@ -14,7 +14,7 @@
     },
     "ocr": {
       "enabled": true,
-      "modelName": "LATIN__PP-OCRv5_mobile",
+      "modelName": "PP-OCRv5_mobile",
       "maxResolution": 736,
       "minDetectionScore": 0.5,
       "minRecognitionScore": 0.8
