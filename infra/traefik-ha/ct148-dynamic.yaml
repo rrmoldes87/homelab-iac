@@ -1935,6 +1935,26 @@ http:
       redirectRegex:
         regex: ^https?://traefik.<TU_DOMINIO>/?$
         replacement: https://traefik.<TU_DOMINIO>/dashboard/
+    crowdsec-bouncer:
+      plugin:
+        crowdsec-bouncer-traefik-plugin:
+          enabled: true
+          logLevel: WARN
+          crowdsecMode: stream
+          updateIntervalSeconds: 15
+          crowdsecLapiScheme: http
+          crowdsecLapiHost: 192.168.1.96:8085
+          crowdsecLapiKey: <CROWDSEC_BOUNCER_LAPI_KEY>
+          clientTrustedIPs:
+          - 127.0.0.1/32
+          - 192.168.0.0/16
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 100.64.0.0/10
+          forwardedHeadersTrustedIPs:
+          - 127.0.0.1/32
+          - 192.168.1.1/32
+          httpTimeoutSeconds: 5
   serversTransports:
     strict-ee353e2fa20e:
       serverName: aria2.<TU_DOMINIO>

@@ -38,16 +38,23 @@ async def models():
 
 
 def _to_pcm16k(raw_bytes: bytes) -> bytes:
-    proc = subprocess.run(
-        [
-            "ffmpeg", "-hide_banner", "-loglevel", "error",
-            "-i", "pipe:0",
-            "-ar", "16000", "-ac", "1", "-f", "s16le", "pipe:1",
-        ],
-        input=raw_bytes,
-        capture_output=True,
-        check=False,
-    )
+    import tempfile
+    with tempfile.NamedTemporaryFile(delete=False) as tf:
+        tf.write(raw_bytes)
+        tpath = tf.name
+    try:
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-hide_banner", "-loglevel", "error",
+                "-i", tpath,
+                "-ar", "16000", "-ac", "1", "-f", "s16le", "pipe:1",
+            ],
+            capture_output=True,
+            check=False,
+        )
+    finally:
+        if os.path.exists(tpath):
+            os.unlink(tpath)
     if proc.returncode != 0 or not proc.stdout:
         raise HTTPException(status_code=400, detail=f"ffmpeg decode failed: {proc.stderr.decode(errors='ignore')[:200]}")
     return proc.stdout

@@ -1,0 +1,14 @@
+type: http
+name: http_ntfy
+log_level: info
+format: |
+  {{range . -}}
+  🚨 CrowdSec L7 Ban: {{.Alert.Source.IP}} | Escenario: {{.Alert.Scenario}} | Decisiones: {{len .Alert.Decisions}}
+  {{end -}}
+url: http://192.168.1.92:18080/homelab-alerts
+method: POST
+headers:
+  Authorization: "Bearer <NTFY_TOKEN>"
+  Title: "CrowdSec Traefik L7 Ban"
+  Priority: "3"
+  Tags: "shield,rotating_light"

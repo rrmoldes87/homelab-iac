@@ -31,3 +31,10 @@ Codex (`gpt-6.1-sol`) sigue siendo el cerebro principal. Usa el CLI `/home/<TU_U
 1. Nunca subir documentos sensibles/privados del usuario ni de `work/` a APIs externas si pueden procesarse con `local-ai`.
 2. Para audios de Telegram o PDFs adjuntos, pre-procesa primero con `local-ai transcribe` o `local-ai pdf2md` y razona sobre el texto limpio.
 3. Todos los modelos de `CT 155` y `CT 157` se descargan automáticamente a 0 MB tras 5 min de inactividad (`ttl: 300s`).
+
+## Workflows deterministas del Homelab (Onboarding/Offboarding)
+- **Validar alta de servicio vía n8n (sin SSH en n8n):**
+  `curl -fsS -X POST http://192.168.1.214:5678/webhook/homelab-onboard-service -H 'Content-Type: application/json' -d '{"slug":"mi-app","host":"mi-app.lan.<TU_DOMINIO>","target":"http://192.168.1.X:PORT","exposure":"lan"}'`
+- **Alta/Baja determinista (Traefik HA CT148/152 + Gatus VM103 + verificación HTTP, dry-run por defecto):**
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/onboard-service.py onboard --slug mi-app --host mi-app.lan.<TU_DOMINIO> --target http://192.168.1.X:PORT --exposure lan [--apply]`
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/onboard-service.py offboard --slug mi-app --host mi-app.lan.<TU_DOMINIO> [--apply]`

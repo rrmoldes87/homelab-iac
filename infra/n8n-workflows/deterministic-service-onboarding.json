@@ -1,0 +1,69 @@
+{
+  "id": "homelabDeterministicOnboard",
+  "name": "Homelab — Deterministic Service Onboarding Validator (Webhook)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Onboard Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "homelab-onboard-service-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homelab-onboard-service",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Validate Spec Strictly",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 300],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst slug = String(b.slug || '').trim();\nconst host = String(b.host || '').trim();\nconst target = String(b.target || '').trim();\nconst exposure = String(b.exposure || 'lan').trim();\nconst group = String(b.gatus_group || 'Productividad & IA').trim();\nif (!/^[a-z0-9][a-z0-9-]{1,31}$/.test(slug)) throw new Error('Invalid slug');\nif (!/^[a-z0-9][a-z0-9-]*(\\.lan)?\\.<TU_USUARIO_GIT>\\.com$/.test(host)) throw new Error('Invalid host');\nif (!/^https?:\\/\\/192\\.168\\.1\\.\\d{1,3}:\\d{2,5}$/.test(target)) throw new Error('Invalid LAN target URL');\nif (!['lan','sso','public'].includes(exposure)) throw new Error('Invalid exposure');\nreturn [{ json: {\n  slug, host, target, exposure, group,\n  apply_cmd: `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/onboard-service.py onboard --slug ${slug} --host ${host} --target ${target} --exposure ${exposure} --gatus-group \"${group}\" --apply`,\n  offboard_cmd: `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/onboard-service.py offboard --slug ${slug} --host ${host} --apply`\n} }];"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Preflight Check Target",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.target }}",
+        "options": {
+          "timeout": 8000,
+          "ignoreResponseCode": true
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "Build Deterministic Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300],
+      "parameters": {
+        "jsCode": "const spec = $('Validate Spec Strictly').first().json;\nreturn [{ json: { ok: true, preflight: 'reachable', ...spec } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Onboard Request": {
+      "main": [[{"node": "Validate Spec Strictly", "type": "main", "index": 0}]]
+    },
+    "Validate Spec Strictly": {
+      "main": [[{"node": "Preflight Check Target", "type": "main", "index": 0}]]
+    },
+    "Preflight Check Target": {
+      "main": [[{"node": "Build Deterministic Plan", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

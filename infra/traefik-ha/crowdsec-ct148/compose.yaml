@@ -1,0 +1,19 @@
+services:
+  crowdsec:
+    image: docker.io/crowdsecurity/crowdsec:latest
+    container_name: traefik-crowdsec
+    restart: unless-stopped
+    ports:
+      - "8085:8080"
+    mem_limit: 384m
+    environment:
+      - TZ=Europe/Madrid
+      - CUSTOM_HOSTNAME=traefik-ct148
+      - DISABLE_ONLINE_API=true
+      - COLLECTIONS=crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/http-dos
+    volumes:
+      - /opt/traefik/logs:/var/log/traefik:ro
+      - /opt/crowdsec/acquis.d/traefik.yaml:/etc/crowdsec/acquis.d/traefik.yaml:ro
+      - /opt/crowdsec/notifications/http.yaml:/etc/crowdsec/notifications/http.yaml:ro
+      - /opt/crowdsec/config/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
+      - /opt/crowdsec/data:/var/lib/crowdsec/data
