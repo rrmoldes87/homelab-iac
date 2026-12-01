@@ -33,3 +33,5 @@ dl "mmproj-Qwen3-VL-4B-BF16.gguf" \
    "https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-GGUF/resolve/main/mmproj-BF16.gguf"
 dl "Qwen3-1.7B-Q4_K_M.gguf" \
    "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf"
+dl "Qwen3-30B-A3B-Instruct-2507-IQ4_XS.gguf" \
+   "https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen3-30B-A3B-Instruct-2507-IQ4_XS.gguf"

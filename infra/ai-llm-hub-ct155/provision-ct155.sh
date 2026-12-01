@@ -7,7 +7,7 @@ pct create 155 local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst \
   --cores 6 \
   --memory 10240 \
   --swap 512 \
-  --rootfs nvme-pool:40 \
+  --rootfs nvme-pool:65 \
   --net0 name=eth0,bridge=vmbr0,gw=192.168.1.1,ip=192.168.1.91/24 \
   --nameserver 192.168.1.53 \
   --features nesting=1,keyctl=1 \

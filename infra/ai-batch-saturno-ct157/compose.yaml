@@ -52,3 +52,33 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       - DOZZLE_HOSTNAME=ai-batch-saturno-ct157
+
+  pdf2md:
+    build:
+      context: ./pdf2md
+      dockerfile: Dockerfile
+    image: homelab/pdf2md-markitdown:v1
+    container_name: ai-pdf2md
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    mem_limit: 512m
+    environment:
+      - TZ=Europe/Madrid
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8085/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  rpc-worker:
+    image: homelab/llama-swap-rpc-vulkan:v278
+    container_name: ai-rpc-worker-saturno
+    restart: unless-stopped
+    ports:
+      - "50052:50052"
+    mem_limit: 7168m
+    volumes:
+      - /opt/ai-batch-saturno/rpc-cache:/root/.cache/llama.cpp/rpc
+    entrypoint: ["/usr/local/bin/ggml-rpc-server"]
+    command: ["-H", "0.0.0.0", "-p", "50052", "-t", "4", "-d", "CPU", "-c"]

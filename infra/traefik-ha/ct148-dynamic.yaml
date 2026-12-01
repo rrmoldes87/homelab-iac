@@ -1398,6 +1398,15 @@ http:
       middlewares:
       - compress
       - security-headers
+    homelab-ai-llm-ha:
+      entryPoints:
+      - websecure
+      rule: Host(`ai-hub.lan.<TU_DOMINIO>`)
+      service: homelab-ai-llm-ha
+      middlewares:
+      - homelab-linkding-internal
+      - security-headers
+      tls: {}
   services:
     actual-budget:
       loadBalancer:
@@ -1861,6 +1870,27 @@ http:
         passHostHeader: true
         responseForwarding:
           flushInterval: 100ms
+    homelab-ai-llm-primary:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.91:8080
+        healthCheck:
+          path: /v1/models
+          interval: 10s
+          timeout: 3s
+    homelab-ai-llm-fallback:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.89:8080
+        healthCheck:
+          path: /v1/models
+          interval: 10s
+          timeout: 3s
+    homelab-ai-llm-ha:
+      failover:
+        service: homelab-ai-llm-primary
+        fallback: homelab-ai-llm-fallback
+        healthCheck: {}
   middlewares:
     authentik-sso:
       forwardAuth:

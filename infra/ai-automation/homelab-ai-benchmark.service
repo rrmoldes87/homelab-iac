@@ -1,0 +1,10 @@
+[Unit]
+Description=Homelab Weekly Distributed AI Cluster Benchmark
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/homelab-ops/aiops/ai_cluster_benchmark.py
+Nice=10
+TimeoutStartSec=300

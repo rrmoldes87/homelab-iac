@@ -154,3 +154,15 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       - DOZZLE_HOSTNAME=ai-voice-rag-ct156
+
+  rpc-worker:
+    image: homelab/llama-swap-rpc-vulkan:v278
+    container_name: ai-rpc-worker-jupiter
+    restart: unless-stopped
+    ports:
+      - "50052:50052"
+    mem_limit: 7168m
+    volumes:
+      - /opt/ai-voice-rag/rpc-cache:/root/.cache/llama.cpp/rpc
+    entrypoint: ["/usr/local/bin/ggml-rpc-server"]
+    command: ["-H", "0.0.0.0", "-p", "50052", "-t", "6", "-d", "CPU", "-c"]

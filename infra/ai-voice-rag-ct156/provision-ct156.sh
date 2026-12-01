@@ -5,7 +5,7 @@ set -euo pipefail
 pct create 156 local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst \
   --hostname ai-voice-rag \
   --cores 6 \
-  --memory 8192 \
+  --memory 12288 \
   --swap 1024 \
   --rootfs local-lvm:32 \
   --net0 name=eth0,bridge=vmbr0,gw=192.168.1.1,ip=192.168.1.90/24 \

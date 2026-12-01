@@ -1,6 +1,6 @@
 {
   "id": "homelabAiVisionReceipt",
-  "name": "Homelab — Vision Receipt & Warranty Extractor (Qwen3-VL-4B)",
+  "name": "Homelab — Vision Receipt & Warranty -> Homebox / Actual JSON (Qwen3-VL-4B)",
   "active": false,
   "nodes": [
     {
@@ -8,7 +8,7 @@
       "name": "Webhook Receipt Photo",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [180, 300],
       "parameters": {
         "httpMethod": "POST",
         "path": "homelab-receipt-vision",
@@ -20,9 +20,9 @@
       "name": "Build VLM Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300],
+      "position": [400, 300],
       "parameters": {
-        "jsCode": "const bin = $input.first().binary?.data;\nif (!bin) throw new Error('Missing binary file field: data');\nconst mime = bin.mimeType || 'image/jpeg';\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst b64 = buf.toString('base64');\nreturn [{ json: { payload: { model: 'qwen3-vl-4b', temperature: 0.1, max_tokens: 300, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }, { type: 'text', text: 'Extrae los datos de este ticket, factura o garantía y devuelve SOLO JSON válido con: {\"comercio\": string, \"fecha\": \"YYYY-MM-DD\", \"importe_total\": number, \"moneda\": \"EUR\", \"categoria\": \"supermercado|hogar|tecnologia|transporte|salud|otros\", \"garantia_meses\": number|null, \"resumen\": \"frase corta en español\"}.' }] }] } } }];"
+        "jsCode": "const bin = $input.first().binary?.data;\nif (!bin) throw new Error('Missing binary file field: data');\nconst mime = bin.mimeType || 'image/jpeg';\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst b64 = buf.toString('base64');\nconst headers = $input.first().json.headers || {};\nreturn [{ json: { homeboxToken: headers['x-homebox-token'] || '', locationId: headers['x-homebox-location-id'] || '', payload: { model: 'qwen3-vl-4b', temperature: 0.1, max_tokens: 320, messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }, { type: 'text', text: 'Extrae los datos de este ticket, factura o garantía y devuelve SOLO JSON válido con: {\"comercio\": string, \"articulo\": string, \"fecha\": \"YYYY-MM-DD\", \"importe_total\": number, \"moneda\": \"EUR\", \"categoria\": \"supermercado|hogar|tecnologia|transporte|salud|otros\", \"garantia_meses\": number|null, \"resumen\": \"frase corta en español\"}.' }] }] } } }];"
       }
     },
     {
@@ -30,7 +30,7 @@
       "name": "Analyze via Urano Qwen3-VL-4B",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300],
+      "position": [640, 300],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.91:8080/v1/chat/completions",
@@ -49,12 +49,12 @@
     },
     {
       "id": "4",
-      "name": "Parse Receipt JSON",
+      "name": "Parse & Optional Homebox Sync",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [920, 300],
+      "position": [880, 300],
       "parameters": {
-        "jsCode": "const raw = $input.first().json.choices?.[0]?.message?.content || '{}';\nconst m = raw.match(/\\{[\\s\\S]*\\}/);\nlet parsed = { raw };\ntry { parsed = JSON.parse(m ? m[0] : raw); } catch {}\nconst msg = `Comercio: ${parsed.comercio || '?'}\\nFecha: ${parsed.fecha || '?'}\\nImporte: ${parsed.importe_total ?? '?'} ${parsed.moneda || 'EUR'}\\nCategoría: ${parsed.categoria || '?'}\\nGarantía: ${parsed.garantia_meses ? parsed.garantia_meses + ' meses' : 'N/A'}\\nResumen: ${parsed.resumen || ''}`;\nreturn [{ json: { receipt: parsed, message: msg } }];"
+        "jsCode": "const raw = $input.first().json.choices?.[0]?.message?.content || '{}';\nconst prev = $('Build VLM Payload').first().json;\nconst m = raw.match(/\\{[\\s\\S]*\\}/);\nlet parsed = { raw };\ntry { parsed = JSON.parse(m ? m[0] : raw); } catch {}\nlet homeboxStatus = 'skipped (pass x-homebox-token header to auto-create)';\nif (prev.homeboxToken) {\n  try {\n    const item = {\n      name: parsed.articulo || parsed.comercio || 'Compra sin título',\n      description: `${parsed.resumen || ''} | Comercio: ${parsed.comercio || '?'} | Fecha: ${parsed.fecha || '?'} | Importe: ${parsed.importe_total ?? '?'} ${parsed.moneda || 'EUR'}`,\n      quantity: 1,\n      ...(prev.locationId ? { locationId: prev.locationId } : {})\n    };\n    const res = await this.helpers.httpRequest({\n      method: 'POST',\n      url: 'http://192.168.1.92:18088/api/v1/items',\n      headers: { Authorization: `Bearer ${prev.homeboxToken}`, 'Content-Type': 'application/json' },\n      body: item,\n      json: true\n    });\n    homeboxStatus = `created id=${res.id || 'ok'}`;\n  } catch (e) {\n    homeboxStatus = `error: ${e.message}`;\n  }\n}\nconst actualEntry = {\n  date: parsed.fecha || new Date().toISOString().slice(0,10),\n  payee_name: parsed.comercio || 'Desconocido',\n  amount_cents: typeof parsed.importe_total === 'number' ? -Math.round(parsed.importe_total * 100) : null,\n  notes: `${parsed.categoria || 'otros'} - ${parsed.resumen || ''}`\n};\nconst msg = `Comercio: ${parsed.comercio || '?'}\\nArtículo: ${parsed.articulo || '-'}\\nFecha: ${parsed.fecha || '?'}\\nImporte: ${parsed.importe_total ?? '?'} ${parsed.moneda || 'EUR'}\\nCategoría: ${parsed.categoria || '?'}\\nGarantía: ${parsed.garantia_meses ? parsed.garantia_meses + ' meses' : 'N/A'}\\nHomebox: ${homeboxStatus}\\nResumen: ${parsed.resumen || ''}`;\nreturn [{ json: { receipt: parsed, actual_budget_entry: actualEntry, homebox: homeboxStatus, message: msg } }];"
       }
     },
     {
@@ -62,7 +62,7 @@
       "name": "Notify Ntfy Receipt",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1160, 300],
+      "position": [1120, 300],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.92:18080/homelab-alerts",
@@ -84,8 +84,8 @@
   "connections": {
     "Webhook Receipt Photo": { "main": [[{ "node": "Build VLM Payload", "type": "main", "index": 0 }]] },
     "Build VLM Payload": { "main": [[{ "node": "Analyze via Urano Qwen3-VL-4B", "type": "main", "index": 0 }]] },
-    "Analyze via Urano Qwen3-VL-4B": { "main": [[{ "node": "Parse Receipt JSON", "type": "main", "index": 0 }]] },
-    "Parse Receipt JSON": { "main": [[{ "node": "Notify Ntfy Receipt", "type": "main", "index": 0 }]] }
+    "Analyze via Urano Qwen3-VL-4B": { "main": [[{ "node": "Parse & Optional Homebox Sync", "type": "main", "index": 0 }]] },
+    "Parse & Optional Homebox Sync": { "main": [[{ "node": "Notify Ntfy Receipt", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" }
 }

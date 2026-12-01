@@ -1,9 +1,9 @@
 services:
   llama-swap:
     build:
-      context: .
+      context: ./rpc-build
       dockerfile: Dockerfile
-    image: homelab/llama-swap-vulkan:v278
+    image: homelab/llama-swap-rpc-vulkan:v278
     container_name: ai-llama-swap
     restart: unless-stopped
     ports:

@@ -5,7 +5,7 @@ set -euo pipefail
 pct create 157 local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst \
   --hostname ai-batch-saturno \
   --cores 4 \
-  --memory 6144 \
+  --memory 10240 \
   --swap 1024 \
   --rootfs local-lvm:24 \
   --net0 name=eth0,bridge=vmbr0,gw=192.168.1.1,ip=192.168.1.89/24 \
