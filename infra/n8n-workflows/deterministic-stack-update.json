@@ -1,0 +1,36 @@
+{
+  "id": "homelabDeterministicStackUpdate",
+  "name": "Homelab — Deterministic Safe Stack Update & Rollback (Webhook)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Stack Update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "homelab-stack-update-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homelab-stack-update",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Validate Stack Update Spec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst allowed = ['homelab-ops','homelab-apps','ai-llm-hub','ai-voice-rag','ai-batch-saturno','traefik-crowdsec','vm103-monitoring','vm103-core'];\nconst stack = String(b.stack || '').trim();\nconst service = String(b.service || '').trim();\nconst healthUrl = String(b.health_url || '').trim();\nconst wait = Number(b.wait || 45);\nif (!allowed.includes(stack)) throw new Error('Invalid stack: ' + stack);\nif (service && !/^[a-zA-Z0-9._-]{1,64}$/.test(service)) throw new Error('Invalid service');\nif (healthUrl && !/^https?:\\/\\/[a-zA-Z0-9.-]+(:\\d{2,5})?(\\/.*)?$/.test(healthUrl)) throw new Error('Invalid health_url');\nif (!Number.isInteger(wait) || wait < 10 || wait > 300) throw new Error('Invalid wait (10-300)');\nconst svcFlag = service ? ` --service ${service}` : '';\nconst urlFlag = healthUrl ? ` --health-url \"${healthUrl}\"` : '';\nconst base = `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/safe-stack-update.py --stack ${stack}${svcFlag}${urlFlag} --wait ${wait}`;\nreturn [{ json: { ok: true, stack, service: service || 'ALL', health_url: healthUrl || null, wait, dry_run_cmd: base, apply_cmd: `${base} --apply` } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Stack Update": {
+      "main": [[{"node": "Validate Stack Update Spec", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

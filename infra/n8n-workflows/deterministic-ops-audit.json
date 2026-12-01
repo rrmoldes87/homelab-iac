@@ -1,0 +1,36 @@
+{
+  "id": "homelabDeterministicOpsAudit",
+  "name": "Homelab — Deterministic Drift & Disk Hygiene Plan (Webhook)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Ops Audit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "homelab-ops-audit-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homelab-ops-audit",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Build Ops Audit Commands",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst kind = String(b.kind || 'all').trim();\nif (!['all', 'drift', 'disk'].includes(kind)) throw new Error('Invalid kind: all, drift, or disk');\nconst cmds = {};\nif (kind === 'all' || kind === 'drift') cmds.drift_check = 'python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/homelab-drift-check.py --notify';\nif (kind === 'all' || kind === 'disk') {\n  cmds.disk_audit = 'python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/disk-hygiene.py --notify';\n  cmds.disk_docker_prune = 'python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/disk-hygiene.py --apply-docker-prune';\n}\nreturn [{ json: { ok: true, kind, commands: cmds } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Ops Audit": {
+      "main": [[{"node": "Build Ops Audit Commands", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly deterministic Homelab IaC Drift & Parity Check (ntfy only on drift)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/root/.config/homelab-github-sync/ntfy.env
+ExecStart=/usr/bin/python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/homelab-drift-check.py --notify

@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly Homelab Disk & Docker Hygiene Audit (Sunday 07:15)
+
+[Timer]
+OnCalendar=Sun *-*-* 07:15:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

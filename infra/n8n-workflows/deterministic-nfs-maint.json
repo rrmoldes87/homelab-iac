@@ -1,0 +1,36 @@
+{
+  "id": "homelabDeterministicNfsMaint",
+  "name": "Homelab — Deterministic TrueNAS/NFS Safe Maintenance (Webhook)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook NFS Maint",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "homelab-nfs-maint-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homelab-nfs-maint",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Validate NFS Maintenance Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst action = String(b.action || 'status').trim();\nif (!['status', 'prepare-shutdown', 'recover'].includes(action)) throw new Error('Invalid action: must be status, prepare-shutdown, or recover');\nconst cli = 'python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/nfs-safe-maint.py';\nreturn [{ json: {\n  ok: true,\n  action,\n  sequence: action === 'prepare-shutdown'\n    ? ['check-0-dstate', 'stop-ct113-pbs', 'stop-ct153-jellyfin', 'stop-vm103-compose', 'umount-nfs-all-hosts', 'stop-vm108-truenas']\n    : (action === 'recover'\n      ? ['start-vm108-truenas', 'wait-tcp-2049', 'remount-nfs-all-hosts', 'start-ct113-pbs', 'start-ct153-jellyfin', 'start-vm103-compose']\n      : ['read-only-status']),\n  dry_run_cmd: `${cli} ${action}`,\n  apply_cmd: action === 'status' ? `${cli} status` : `${cli} ${action} --apply`\n} }];"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook NFS Maint": {
+      "main": [[{"node": "Validate NFS Maintenance Action", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

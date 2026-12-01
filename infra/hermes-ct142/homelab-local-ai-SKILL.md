@@ -32,9 +32,22 @@ Codex (`gpt-6.1-sol`) sigue siendo el cerebro principal. Usa el CLI `/home/<TU_U
 2. Para audios de Telegram o PDFs adjuntos, pre-procesa primero con `local-ai transcribe` o `local-ai pdf2md` y razona sobre el texto limpio.
 3. Todos los modelos de `CT 155` y `CT 157` se descargan automáticamente a 0 MB tras 5 min de inactividad (`ttl: 300s`).
 
-## Workflows deterministas del Homelab (Onboarding/Offboarding)
-- **Validar alta de servicio vía n8n (sin SSH en n8n):**
-  `curl -fsS -X POST http://192.168.1.214:5678/webhook/homelab-onboard-service -H 'Content-Type: application/json' -d '{"slug":"mi-app","host":"mi-app.lan.<TU_DOMINIO>","target":"http://192.168.1.X:PORT","exposure":"lan"}'`
-- **Alta/Baja determinista (Traefik HA CT148/152 + Gatus VM103 + verificación HTTP, dry-run por defecto):**
-  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/onboard-service.py onboard --slug mi-app --host mi-app.lan.<TU_DOMINIO> --target http://192.168.1.X:PORT --exposure lan [--apply]`
-  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/onboard-service.py offboard --slug mi-app --host mi-app.lan.<TU_DOMINIO> [--apply]`
+## Workflows deterministas del Homelab (CLIs en CT 142 + webhooks validadores en n8n `CT 124`)
+Todos los CLIs ejecutan `--dry-run` seguro por defecto y requieren `--apply` para cambios en vivo; n8n valida especificaciones sin almacenar claves SSH ni secretos:
+- **Alta/Baja de servicio (Traefik HA + Gatus):**
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/onboard-service.py onboard|offboard ... [--apply]`
+  Webhook: `POST http://192.168.1.214:5678/webhook/homelab-onboard-service`
+- **Mantenimiento seguro TrueNAS/NFS sin D-state (`status` / `prepare-shutdown` / `recover`):**
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/nfs-safe-maint.py status|prepare-shutdown|recover [--apply]`
+  Webhook: `POST http://192.168.1.214:5678/webhook/homelab-nfs-maint`
+- **Actualización Docker Compose con backup y rollback automático:**
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/safe-stack-update.py --stack <stack> [--service <svc>] [--health-url <url>] [--apply]`
+  Webhook: `POST http://192.168.1.214:5678/webhook/homelab-stack-update`
+- **Detector de deriva IaC (PBS, startup order, Traefik HA/CrowdSec, kernels, failed/D-state — semanal domingo 07:00):**
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/homelab-drift-check.py [--notify]`
+- **Auditoría e higiene de discos, thin-pools, snapshots >14d y Docker (semanal domingo 07:15):**
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/disk-hygiene.py [--apply-docker-prune] [--apply-snapshot-prune] [--notify]`
+  Webhook auditoría: `POST http://192.168.1.214:5678/webhook/homelab-ops-audit`
+- **Alta/Baja OIDC en Authentik (`CT 147`):**
+  `python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/authentik-oidc-onboard.py list|onboard|offboard ... [--apply]`
+  Webhook: `POST http://192.168.1.214:5678/webhook/homelab-authentik-oidc`

@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly deterministic Homelab Disk, Thin-Pool & Docker Hygiene Audit (read-only, ntfy on warning)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/root/.config/homelab-github-sync/ntfy.env
+ExecStart=/usr/bin/python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/disk-hygiene.py --notify

@@ -1,0 +1,36 @@
+{
+  "id": "homelabDeterministicAuthentikOidc",
+  "name": "Homelab — Deterministic Authentik OIDC Onboarding (Webhook)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Authentik OIDC",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "homelab-authentik-oidc-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homelab-authentik-oidc",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Validate OIDC Spec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst action = String(b.action || 'onboard').trim();\nconst slug = String(b.slug || '').trim();\nconst name = String(b.name || slug).trim();\nconst redirectUri = String(b.redirect_uri || '').trim();\nif (!['onboard', 'offboard'].includes(action)) throw new Error('Invalid action');\nif (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug)) throw new Error('Invalid slug');\nif (action === 'onboard' && !/^https:\\/\\/[a-zA-Z0-9.-]+\\.<TU_USUARIO_GIT>\\.com(\\/.*)?$/.test(redirectUri)) throw new Error('redirect_uri must be https://*.<TU_DOMINIO>/...');\nconst cli = 'python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/authentik-oidc-onboard.py';\nconst base = action === 'onboard'\n  ? `${cli} onboard --slug ${slug} --name \"${name}\" --redirect-uri \"${redirectUri}\"`\n  : `${cli} offboard --slug ${slug}`;\nreturn [{ json: {\n  ok: true, action, slug, name,\n  discovery_url: `https://auth.<TU_DOMINIO>/application/o/${slug}/.well-known/openid-configuration`,\n  dry_run_cmd: base,\n  apply_cmd: `${base} --apply`\n} }];"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Authentik OIDC": {
+      "main": [[{"node": "Validate OIDC Spec", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
