@@ -88,7 +88,7 @@ def main() -> int:
 
     # 1. Storage thin-pools + ZFS + rootfs
     for h in ("jupiter", "saturno", "urano"):
-        lvs = ssh_run(h, "lvs --noheadings -o lv_name,data_percent --separator=, 2>/dev/null || true", check=False)
+        lvs = ssh_run(h, "lvs --noheadings -S 'lv_attr=~^t' -o lv_name,data_percent --separator=, 2>/dev/null || true", check=False)
         pools = {}
         for line in lvs.splitlines():
             parts = [p.strip() for p in line.split(",")]
