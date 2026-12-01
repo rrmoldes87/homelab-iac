@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew and sync Let's Encrypt cert for OPNsense WebGUI (router.<TU_DOMINIO>) without reboot
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/homelab-certs/sync_opnsense_cert.py

@@ -28,7 +28,17 @@
   "lxc_passthrough": {
     "memory_mb": 6144,
     "cores": 4,
-    "dev0": "/dev/dri/renderD128,gid=992,mode=0666",
-    "dev1": "/dev/dri/card0,gid=44,mode=0666"
+    "dev0": "/dev/dri/renderD128,gid=992,mode=0666"
+  },
+  "oauth": {
+    "enabled": true,
+    "issuerUrl": "https://auth.<TU_DOMINIO>/application/o/immich/.well-known/openid-configuration",
+    "clientId": "immich-homelab-oidc",
+    "autoRegister": true,
+    "autoLaunch": false
+  },
+  "storageTemplate": {
+    "enabled": true,
+    "template": "{{y}}/{{y}}-{{MM}}/{{filename}}"
   }
 }
