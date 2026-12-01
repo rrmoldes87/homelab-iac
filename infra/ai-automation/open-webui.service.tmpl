@@ -1,0 +1,30 @@
+[Unit]
+Description=Open WebUI Service (CT 144, wired to CT 155 Vulkan LLM Hub + CT 156 Audio Bridge)
+After=network.target
+
+[Service]
+EnvironmentFile=/etc/open-webui/oidc.env
+Type=simple
+User=root
+WorkingDirectory=/opt/open-webui
+Environment="DATA_DIR=/opt/open-webui/data"
+Environment="PORT=8080"
+Environment="OPENAI_API_BASE_URL=http://192.168.1.91:8080/v1"
+Environment="OPENAI_API_KEY=local-homelab"
+Environment="WEBUI_AUTH=true"
+Environment="ENABLE_COMMUNITY_SHARING=false"
+Environment="ENABLE_RAG_WEB_SEARCH=true"
+Environment="RAG_WEB_SEARCH_ENGINE=searxng"
+Environment="SEARXNG_QUERY_URL=https://search.<TU_DOMINIO>/search?q=<query>"
+Environment="RAG_WEB_SEARCH_RESULT_COUNT=5"
+Environment="ENABLE_OAUTH_SIGNUP=true"
+Environment="OAUTH_MERGE_ACCOUNTS_BY_EMAIL=true"
+Environment="OPENID_PROVIDER_URL=https://auth.<TU_DOMINIO>/application/o/open-webui/.well-known/openid-configuration"
+Environment="OAUTH_PROVIDER_NAME=Authentik SSO"
+Environment="OAUTH_SCOPES=openid email profile"
+ExecStart=/opt/open-webui/venv/bin/open-webui serve
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

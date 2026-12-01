@@ -1,0 +1,35 @@
+services:
+  llama-swap:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: homelab/llama-swap-vulkan:v278
+    container_name: ai-llama-swap
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    mem_limit: 8192m
+    environment:
+      - TZ=Europe/Madrid
+    volumes:
+      - /opt/ai-llm-hub/config.yaml:/app/config.yaml:ro
+      - /opt/ai-llm-hub/models:/models:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/v1/models >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  dozzle-agent:
+    image: amir20/dozzle:latest
+    container_name: homelab-dozzle-agent
+    command: agent
+    restart: unless-stopped
+    ports:
+      - "7007:7007"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - DOZZLE_HOSTNAME=ai-llm-hub-ct155

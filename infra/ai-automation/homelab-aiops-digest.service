@@ -1,0 +1,11 @@
+[Unit]
+Description=Homelab AIOps Daily VictoriaLogs Digest via Local Vulkan LLM
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/homelab-ops/aiops.env
+ExecStart=/usr/bin/python3 /opt/homelab-ops/aiops/vlogs_ai_digest.py
+Nice=10
+TimeoutStartSec=240

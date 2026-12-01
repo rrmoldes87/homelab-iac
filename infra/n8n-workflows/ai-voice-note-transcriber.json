@@ -1,0 +1,89 @@
+{
+  "id": "homelabAiVoiceNoteSummary",
+  "name": "Homelab — Voice Note Webhook -> Whisper (Jupiter) -> Qwen3-4B (Urano)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Webhook Audio Upload",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homelab-voice-note",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Transcribe via Jupiter Whisper Bridge",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.1.90:8083/v1/audio/transcriptions",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            { "parameterType": "formBinaryData", "name": "file", "inputDataFieldName": "data" },
+            { "name": "model", "value": "whisper-1" },
+            { "name": "language", "value": "es" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3",
+      "name": "Summarize Note via Urano Qwen3-4B",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.1.91:8080/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer local-homelab" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen3-4b', temperature: 0.2, max_tokens: 350, messages: [{ role: 'system', content: 'Convierte esta nota de voz transcrita en español en un resumen claro en Markdown con título y tareas pendientes.' }, { role: 'user', content: $json.text }] }) }}"
+      }
+    },
+    {
+      "id": "4",
+      "name": "Notify Ntfy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.1.92:18080/homelab-alerts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Title", "value": "Nota de voz resumida (Whisper + Qwen3-4B)" },
+            { "name": "Priority", "value": "2" },
+            { "name": "Tags", "value": "microphone,memo" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $json.choices[0].message.content }}"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Audio Upload": { "main": [[{ "node": "Transcribe via Jupiter Whisper Bridge", "type": "main", "index": 0 }]] },
+    "Transcribe via Jupiter Whisper Bridge": { "main": [[{ "node": "Summarize Note via Urano Qwen3-4B", "type": "main", "index": 0 }]] },
+    "Summarize Note via Urano Qwen3-4B": { "main": [[{ "node": "Notify Ntfy", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

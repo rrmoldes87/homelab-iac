@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Homelab AIOps Daily VictoriaLogs Digest at 07:30 Europe/Madrid
+
+[Timer]
+OnCalendar=*-*-* 07:30:00 Europe/Madrid
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target

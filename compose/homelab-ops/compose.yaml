@@ -19,7 +19,7 @@ services:
     - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
     - DOZZLE_NO_ANALYTICS=true
-    - DOZZLE_REMOTE_AGENT=192.168.1.92:7007,192.168.1.93:7007,192.168.1.94:7007,192.168.1.95:7007,192.168.1.96:7007,192.168.1.99:7007,192.168.1.175:7007
+    - DOZZLE_REMOTE_AGENT=192.168.1.90:7007,192.168.1.91:7007,192.168.1.92:7007,192.168.1.93:7007,192.168.1.94:7007,192.168.1.95:7007,192.168.1.96:7007,192.168.1.99:7007,192.168.1.175:7007
     - TZ=Europe/Madrid
   victorialogs:
     image: victoriametrics/victoria-logs:latest
@@ -118,6 +118,8 @@ services:
     - DIUN_NOTIF_NTFY_TOPIC=homelab-updates
     - DIUN_NOTIF_NTFY_PRIORITY=2
     - DIUN_NOTIF_NTFY_TAGS=whale,package
+    env_file:
+    - /etc/homelab-ops/diun.env
   healthchecks:
     image: lscr.io/linuxserver/healthchecks:latest
     container_name: ops-healthchecks

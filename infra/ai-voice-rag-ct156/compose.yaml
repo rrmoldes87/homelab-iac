@@ -1,0 +1,140 @@
+services:
+  embeddings-bge-m3:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    container_name: ai-embeddings-bge-m3
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    mem_limit: 1536m
+    volumes:
+      - /opt/ai-voice-rag/models:/models:ro
+    command:
+      - -m
+      - /models/bge-m3-q8_0.gguf
+      - --embedding
+      - --pooling
+      - cls
+      - -ngl
+      - "99"
+      - -c
+      - "2048"
+      - -ub
+      - "2048"
+      - -t
+      - "4"
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8081"
+      - --no-ui
+
+  reranker-bge-v2-m3:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    container_name: ai-reranker-bge-v2-m3
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    mem_limit: 1536m
+    volumes:
+      - /opt/ai-voice-rag/models:/models:ro
+    command:
+      - -m
+      - /models/bge-reranker-v2-m3-Q8_0.gguf
+      - --reranking
+      - -ngl
+      - "99"
+      - -c
+      - "2048"
+      - -ub
+      - "2048"
+      - -t
+      - "4"
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8082"
+      - --no-ui
+
+  wyoming-whisper:
+    image: rhasspy/wyoming-whisper:latest
+    container_name: ai-wyoming-whisper
+    restart: unless-stopped
+    ports:
+      - "10300:10300"
+    mem_limit: 1536m
+    volumes:
+      - /opt/ai-voice-rag/data/whisper:/data
+    command:
+      - --model
+      - small-int8
+      - --language
+      - es
+      - --beam-size
+      - "3"
+
+  wyoming-piper:
+    image: rhasspy/wyoming-piper:latest
+    container_name: ai-wyoming-piper
+    restart: unless-stopped
+    ports:
+      - "10200:10200"
+    mem_limit: 512m
+    volumes:
+      - /opt/ai-voice-rag/data/piper:/data
+    command:
+      - --voice
+      - es_ES-davefx-medium
+
+  wyoming-openwakeword:
+    image: rhasspy/wyoming-openwakeword:latest
+    container_name: ai-wyoming-openwakeword
+    restart: unless-stopped
+    ports:
+      - "10400:10400"
+    mem_limit: 512m
+    command:
+      - --preload-model
+      - ok_nabu
+      - --preload-model
+      - hey_jarvis
+
+  wyoming-openai-bridge:
+    build:
+      context: ./bridge
+      dockerfile: Dockerfile
+    image: homelab/wyoming-openai-bridge:v1
+    container_name: ai-wyoming-openai-bridge
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    mem_limit: 512m
+    environment:
+      - WHISPER_HOST=wyoming-whisper
+      - WHISPER_PORT=10300
+      - PIPER_HOST=wyoming-piper
+      - PIPER_PORT=10200
+      - DEFAULT_LANGUAGE=es
+    depends_on:
+      - wyoming-whisper
+      - wyoming-piper
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8083/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  dozzle-agent:
+    image: amir20/dozzle:latest
+    container_name: homelab-dozzle-agent
+    command: agent
+    restart: unless-stopped
+    ports:
+      - "7007:7007"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - DOZZLE_HOSTNAME=ai-voice-rag-ct156
