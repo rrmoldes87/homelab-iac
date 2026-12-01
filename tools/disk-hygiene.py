@@ -159,7 +159,7 @@ def main() -> int:
         total_reclaim_gb = round(total_reclaim_gb + reclaim_gb, 3)
         report["docker"][f"ct{vmid}_{label}"] = {"reclaimable_gb": reclaim_gb, "df": rows}
         if args.apply_docker_prune and reclaim_gb > 0.2:
-            ssh_run(node, f"pct exec {vmid} -- bash -c 'docker image prune -f >/dev/null && docker builder prune -f --filter until=168h >/dev/null'", timeout=120)
+            ssh_run(node, f"pct exec {vmid} -- bash -c 'docker image prune -af >/dev/null && docker builder prune -af >/dev/null'", timeout=120)
             report["actions"].append(f"docker_pruned:ct{vmid}_{label}")
 
     if total_reclaim_gb >= 5.0 and not args.apply_docker_prune:
