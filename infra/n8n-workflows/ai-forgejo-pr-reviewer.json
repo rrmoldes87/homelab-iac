@@ -16,7 +16,8 @@
         "httpMethod": "POST",
         "path": "forgejo-ai-review",
         "responseMode": "onReceived"
-      }
+      },
+      "webhookId": "forgejo-ai-review-wh"
     },
     {
       "id": "2",

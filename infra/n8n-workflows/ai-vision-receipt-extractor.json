@@ -16,7 +16,8 @@
         "httpMethod": "POST",
         "path": "homelab-receipt-vision",
         "responseMode": "lastNode"
-      }
+      },
+      "webhookId": "homelab-receipt-vision-wh"
     },
     {
       "id": "2",

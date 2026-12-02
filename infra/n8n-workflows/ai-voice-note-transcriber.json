@@ -16,7 +16,8 @@
         "httpMethod": "POST",
         "path": "homelab-voice-note",
         "responseMode": "lastNode"
-      }
+      },
+      "webhookId": "homelab-voice-note-wh"
     },
     {
       "id": "2",
