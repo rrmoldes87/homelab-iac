@@ -25,7 +25,8 @@ def query_vlogs(window: str, limit: int) -> list[dict]:
     logsql = (
         f"_time:{window} "
         '(priority:in("0","1","2","3") OR '
-        '(_msg:error OR _msg:fatal OR _msg:panic OR _msg:"out of memory" OR _msg:oom OR _msg:traceback))'
+        '(_msg:error OR _msg:fatal OR _msg:panic OR _msg:"out of memory" OR _msg:oom OR _msg:traceback)) '
+        'NOT (_msg:"gunicorn.error" _msg:"info")'
     )
     data = urllib.parse.urlencode({"query": logsql, "limit": str(limit)}).encode("utf-8")
     req = urllib.request.Request(VLOGS_URL, data=data, method="POST")
