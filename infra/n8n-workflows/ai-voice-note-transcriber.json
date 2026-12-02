@@ -8,7 +8,10 @@
       "name": "Webhook Audio Upload",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [220, 300],
+      "position": [
+        220,
+        300
+      ],
       "parameters": {
         "httpMethod": "POST",
         "path": "homelab-voice-note",
@@ -20,7 +23,10 @@
       "name": "Transcribe via Jupiter Whisper Bridge",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300],
+      "position": [
+        480,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.90:8083/v1/audio/transcriptions",
@@ -28,9 +34,19 @@
         "contentType": "multipart-form-data",
         "bodyParameters": {
           "parameters": [
-            { "parameterType": "formBinaryData", "name": "file", "inputDataFieldName": "data" },
-            { "name": "model", "value": "whisper-1" },
-            { "name": "language", "value": "es" }
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-1"
+            },
+            {
+              "name": "language",
+              "value": "es"
+            }
           ]
         }
       }
@@ -40,15 +56,24 @@
       "name": "Summarize Note via Urano Qwen3-4B",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [740, 300],
+      "position": [
+        740,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.91:8080/v1/chat/completions",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer local-homelab" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "Authorization",
+              "value": "Bearer local-homelab"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
@@ -61,16 +86,32 @@
       "name": "Notify Ntfy",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1000, 300],
+      "position": [
+        1000,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.92:18080/homelab-alerts",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Title", "value": "Nota de voz resumida (Whisper + Qwen3-4B)" },
-            { "name": "Priority", "value": "2" },
-            { "name": "Tags", "value": "microphone,memo" }
+            {
+              "name": "Title",
+              "value": "Nota de voz resumida (Whisper + Qwen3-4B)"
+            },
+            {
+              "name": "Priority",
+              "value": "2"
+            },
+            {
+              "name": "Tags",
+              "value": "microphone,memo"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.NTFY_TOKEN }}"
+            }
           ]
         },
         "sendBody": true,
@@ -81,9 +122,41 @@
     }
   ],
   "connections": {
-    "Webhook Audio Upload": { "main": [[{ "node": "Transcribe via Jupiter Whisper Bridge", "type": "main", "index": 0 }]] },
-    "Transcribe via Jupiter Whisper Bridge": { "main": [[{ "node": "Summarize Note via Urano Qwen3-4B", "type": "main", "index": 0 }]] },
-    "Summarize Note via Urano Qwen3-4B": { "main": [[{ "node": "Notify Ntfy", "type": "main", "index": 0 }]] }
+    "Webhook Audio Upload": {
+      "main": [
+        [
+          {
+            "node": "Transcribe via Jupiter Whisper Bridge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe via Jupiter Whisper Bridge": {
+      "main": [
+        [
+          {
+            "node": "Summarize Note via Urano Qwen3-4B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Note via Urano Qwen3-4B": {
+      "main": [
+        [
+          {
+            "node": "Notify Ntfy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

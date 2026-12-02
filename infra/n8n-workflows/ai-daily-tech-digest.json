@@ -8,7 +8,10 @@
       "name": "Schedule Daily 08:15",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 300],
+      "position": [
+        220,
+        300
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -25,7 +28,10 @@
       "name": "Fetch Homelab & AI News RSS",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.1,
-      "position": [460, 300],
+      "position": [
+        460,
+        300
+      ],
       "parameters": {
         "url": "https://hnrss.org/frontpage?points=120&count=12"
       }
@@ -35,7 +41,10 @@
       "name": "Pack Headlines",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 300],
+      "position": [
+        700,
+        300
+      ],
       "parameters": {
         "jsCode": "const items = $input.all().slice(0, 12).map((it, i) => `${i + 1}. ${it.json.title} (${it.json.link || ''})`);\nreturn [{ json: { headlines: items.join('\\n') } }];"
       }
@@ -45,21 +54,32 @@
       "name": "Summarize via Urano Vulkan Qwen3-4B",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [940, 300],
+      "position": [
+        940,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.91:8080/v1/chat/completions",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer local-homelab" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "Authorization",
+              "value": "Bearer local-homelab"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ model: 'qwen3-4b', temperature: 0.3, max_tokens: 450, messages: [{ role: 'system', content: 'Eres un curador técnico en español. Selecciona los 5 titulares más relevantes para SRE, Linux, Docker, Proxmox e IA local y resúmelos en 5 viñetas breves con enlace.' }, { role: 'user', content: $json.headlines }] }) }}",
-        "options": { "timeout": 180000 }
+        "options": {
+          "timeout": 180000
+        }
       }
     },
     {
@@ -67,17 +87,36 @@
       "name": "Send Briefing to Ntfy",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1180, 300],
+      "position": [
+        1180,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.92:18080/homelab-alerts",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Title", "value": "AI Tech Digest Diario (Qwen3-4B)" },
-            { "name": "Priority", "value": "2" },
-            { "name": "Tags", "value": "newspaper,robot" },
-            { "name": "Markdown", "value": "yes" }
+            {
+              "name": "Title",
+              "value": "AI Tech Digest Diario (Qwen3-4B)"
+            },
+            {
+              "name": "Priority",
+              "value": "2"
+            },
+            {
+              "name": "Tags",
+              "value": "newspaper,robot"
+            },
+            {
+              "name": "Markdown",
+              "value": "yes"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.NTFY_TOKEN }}"
+            }
           ]
         },
         "sendBody": true,
@@ -88,10 +127,52 @@
     }
   ],
   "connections": {
-    "Schedule Daily 08:15": { "main": [[{ "node": "Fetch Homelab & AI News RSS", "type": "main", "index": 0 }]] },
-    "Fetch Homelab & AI News RSS": { "main": [[{ "node": "Pack Headlines", "type": "main", "index": 0 }]] },
-    "Pack Headlines": { "main": [[{ "node": "Summarize via Urano Vulkan Qwen3-4B", "type": "main", "index": 0 }]] },
-    "Summarize via Urano Vulkan Qwen3-4B": { "main": [[{ "node": "Send Briefing to Ntfy", "type": "main", "index": 0 }]] }
+    "Schedule Daily 08:15": {
+      "main": [
+        [
+          {
+            "node": "Fetch Homelab & AI News RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Homelab & AI News RSS": {
+      "main": [
+        [
+          {
+            "node": "Pack Headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack Headlines": {
+      "main": [
+        [
+          {
+            "node": "Summarize via Urano Vulkan Qwen3-4B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize via Urano Vulkan Qwen3-4B": {
+      "main": [
+        [
+          {
+            "node": "Send Briefing to Ntfy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

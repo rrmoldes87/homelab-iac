@@ -116,10 +116,14 @@ def main() -> int:
 
     prio = "4" if rep["failures"] else "2"
     title = "Benchmark Semanal IA: DEGRADADO" if rep["failures"] else "Benchmark Semanal IA: Todo OK"
+    headers = {"Title": title, "Priority": prio, "Tags": "bar_chart,robot"}
+    ntfy_token = os.environ.get("NTFY_TOKEN", "").strip()
+    if ntfy_token:
+        headers["Authorization"] = f"Bearer {ntfy_token}"
     req = urllib.request.Request(
         NTFY_URL,
         data=summary.encode("utf-8"),
-        headers={"Title": title, "Priority": prio, "Tags": "bar_chart,robot"},
+        headers=headers,
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=15) as r:

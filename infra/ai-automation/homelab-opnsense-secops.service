@@ -7,6 +7,7 @@ Wants=network-online.target
 Type=oneshot
 User=<TU_USUARIO>
 Group=<TU_USUARIO>
+EnvironmentFile=-/etc/homelab-ai/ntfy.env
 ExecStart=/usr/bin/python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/infra/ai-automation/opnsense_secops_digest.py
 Nice=10
 TimeoutStartSec=240

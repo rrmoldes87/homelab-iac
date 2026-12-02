@@ -8,7 +8,10 @@
       "name": "Webhook Forgejo PR",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300],
+      "position": [
+        200,
+        300
+      ],
       "parameters": {
         "httpMethod": "POST",
         "path": "forgejo-ai-review",
@@ -20,7 +23,10 @@
       "name": "Filter Opened/Sync PR",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300],
+      "position": [
+        440,
+        300
+      ],
       "parameters": {
         "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst action = b.action || '';\nif (!['opened', 'synchronized', 'reopened'].includes(action)) return [];\nconst pr = b.pull_request || {};\nconst repo = b.repository?.full_name || 'repo';\nconst diffUrl = (pr.diff_url || '').replace(/https?:\\/\\/[^/]+/, 'http://192.168.1.92:18116');\nreturn [{ json: { repo, number: pr.number, title: pr.title || '', diffUrl } }];"
       }
@@ -30,11 +36,20 @@
       "name": "Fetch PR Diff",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300],
+      "position": [
+        680,
+        300
+      ],
       "parameters": {
         "method": "GET",
         "url": "={{ $json.diffUrl }}",
-        "options": { "response": { "response": { "responseFormat": "text" } } }
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
       }
     },
     {
@@ -42,21 +57,32 @@
       "name": "Review Diff via Qwen2.5-Coder-7B",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [920, 300],
+      "position": [
+        920,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.91:8080/v1/chat/completions",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Authorization", "value": "Bearer local-homelab" },
-            { "name": "Content-Type", "value": "application/json" }
+            {
+              "name": "Authorization",
+              "value": "Bearer local-homelab"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ model: 'qwen2.5-coder-7b', temperature: 0.1, max_tokens: 500, messages: [{ role: 'system', content: 'Eres un revisor SRE/DevSecOps estricto. Revisa este diff de Git en español en máximo 5 viñetas: posibles secretos/fugas, bugs lógicos, riesgos de sintaxis/YAML/Bash y mejoras concretas. Si todo es correcto, indícalo brevemente.' }, { role: 'user', content: ($json.data || '').slice(0, 12000) }] }) }}",
-        "options": { "timeout": 180000 }
+        "options": {
+          "timeout": 180000
+        }
       }
     },
     {
@@ -64,17 +90,36 @@
       "name": "Notify Ntfy Code Review",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1160, 300],
+      "position": [
+        1160,
+        300
+      ],
       "parameters": {
         "method": "POST",
         "url": "http://192.168.1.92:18080/homelab-alerts",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Title", "value": "={{ 'Forgejo AI Review: ' + $('Filter Opened/Sync PR').first().json.repo + ' #' + $('Filter Opened/Sync PR').first().json.number }}" },
-            { "name": "Priority", "value": "3" },
-            { "name": "Tags", "value": "mag,wrench" },
-            { "name": "Markdown", "value": "yes" }
+            {
+              "name": "Title",
+              "value": "={{ 'Forgejo AI Review: ' + $('Filter Opened/Sync PR').first().json.repo + ' #' + $('Filter Opened/Sync PR').first().json.number }}"
+            },
+            {
+              "name": "Priority",
+              "value": "3"
+            },
+            {
+              "name": "Tags",
+              "value": "mag,wrench"
+            },
+            {
+              "name": "Markdown",
+              "value": "yes"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.NTFY_TOKEN }}"
+            }
           ]
         },
         "sendBody": true,
@@ -85,10 +130,52 @@
     }
   ],
   "connections": {
-    "Webhook Forgejo PR": { "main": [[{ "node": "Filter Opened/Sync PR", "type": "main", "index": 0 }]] },
-    "Filter Opened/Sync PR": { "main": [[{ "node": "Fetch PR Diff", "type": "main", "index": 0 }]] },
-    "Fetch PR Diff": { "main": [[{ "node": "Review Diff via Qwen2.5-Coder-7B", "type": "main", "index": 0 }]] },
-    "Review Diff via Qwen2.5-Coder-7B": { "main": [[{ "node": "Notify Ntfy Code Review", "type": "main", "index": 0 }]] }
+    "Webhook Forgejo PR": {
+      "main": [
+        [
+          {
+            "node": "Filter Opened/Sync PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Opened/Sync PR": {
+      "main": [
+        [
+          {
+            "node": "Fetch PR Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch PR Diff": {
+      "main": [
+        [
+          {
+            "node": "Review Diff via Qwen2.5-Coder-7B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Diff via Qwen2.5-Coder-7B": {
+      "main": [
+        [
+          {
+            "node": "Notify Ntfy Code Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }

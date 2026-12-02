@@ -2,6 +2,7 @@
 """Nightly VLM photo captioner for Immich using centralized Urano Vulkan LLM Hub (CT 155, qwen3-vl-4b)."""
 import argparse
 import base64
+import io
 import json
 import os
 import sys
@@ -9,11 +10,14 @@ import time
 import urllib.error
 import urllib.request
 
+from PIL import Image
+
 VLM_API_URL = os.environ.get("VLM_API_URL", "http://192.168.1.91:8080/v1/chat/completions")
 VLM_MODEL = os.environ.get("VLM_MODEL", "qwen3-vl-4b")
 VLM_API_KEY = os.environ.get("VLM_API_KEY", "local-homelab")
 DEFAULT_LIMIT = int(os.environ.get("MAX_ASSETS", "100"))
 ENV_FILE = os.environ.get("IMMICH_ENV_FILE", "/etc/immich-vlm/api.env")
+MAX_IMAGE_SIDE = int(os.environ.get("MAX_IMAGE_SIDE", "1024"))
 
 PROMPT_ES = (
     "Describe brevemente esta fotografía en español en una o dos frases claras y naturales "
@@ -30,7 +34,7 @@ def load_env(path: str) -> dict:
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
                     k, v = line.split("=", 1)
-                    env[k.strip()] = v.strip().strip("\"'")
+                    env[k.strip()] = v.strip().strip("\"\x27")
     return env
 
 
@@ -43,6 +47,20 @@ def immich_req(url: str, api_key: str, method: str = "GET", body=None, raw: bool
     with urllib.request.urlopen(req, timeout=30) as r:
         payload = r.read()
         return payload if raw else json.loads(payload.decode("utf-8"))
+
+
+def normalize_to_jpeg(img_bytes: bytes) -> bytes:
+    """Convert WebP/PNG/etc. thumbnails from Immich to RGB JPEG compatible with llama-server."""
+    if img_bytes[:3] == b"\xff\xd8\xff":
+        return img_bytes
+    with Image.open(io.BytesIO(img_bytes)) as im:
+        if im.mode != "RGB":
+            im = im.convert("RGB")
+        if max(im.size) > MAX_IMAGE_SIDE:
+            im.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+        out = io.BytesIO()
+        im.save(out, format="JPEG", quality=85, optimize=True)
+        return out.getvalue()
 
 
 def find_uncaptioned_assets(base_url: str, api_key: str, limit: int) -> list:
@@ -73,7 +91,8 @@ def find_uncaptioned_assets(base_url: str, api_key: str, limit: int) -> list:
 
 
 def caption_image(img_bytes: bytes) -> str:
-    b64 = base64.b64encode(img_bytes).decode("ascii")
+    jpeg_bytes = normalize_to_jpeg(img_bytes)
+    b64 = base64.b64encode(jpeg_bytes).decode("ascii")
     payload = {
         "model": VLM_MODEL,
         "messages": [

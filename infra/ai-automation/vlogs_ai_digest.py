@@ -91,15 +91,19 @@ def summarize_with_llm(ranked: list[tuple[int, str, str]]) -> str:
 
 def send_ntfy(summary: str, total_events: int, unique_groups: int) -> None:
     title = f"AIOps Digest 24h ({total_events} eventos / {unique_groups} patrones)"
+    headers = {
+        "Title": title,
+        "Priority": "3",
+        "Tags": "robot,mag",
+        "Markdown": "yes",
+    }
+    ntfy_token = os.environ.get("NTFY_TOKEN", "").strip()
+    if ntfy_token:
+        headers["Authorization"] = f"Bearer {ntfy_token}"
     req = urllib.request.Request(
         NTFY_URL,
         data=summary.encode("utf-8"),
-        headers={
-            "Title": title,
-            "Priority": "3",
-            "Tags": "robot,mag",
-            "Markdown": "yes",
-        },
+        headers=headers,
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=15) as r:

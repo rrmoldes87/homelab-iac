@@ -142,10 +142,26 @@ def send_ntfy(text: str, summary: dict) -> None:
         f"| CrowdSec={summary['crowdsec_alerts_total']} | LAN-blk={len(summary['firewall_lan_origin_blocks'])}"
     )
     prio = "4" if summary["suricata_alerts_total"] > 0 or summary["suricata_status"] != "running" or summary["crowdsec_status"] != "running" else "2"
+    headers = {"Title": title, "Priority": prio, "Tags": "shield,robot", "Markdown": "yes"}
+    ntfy_token = os.environ.get("NTFY_TOKEN", "").strip()
+    if not ntfy_token:
+        for env_path in ("/etc/homelab-ai/ntfy.env", "/root/.config/homelab-github-sync/ntfy.env"):
+            if os.path.exists(env_path):
+                try:
+                    for line in open(env_path, encoding="utf-8"):
+                        if line.strip().startswith("NTFY_TOKEN="):
+                            ntfy_token = line.split("=", 1)[1].strip().strip("\"\x27")
+                            break
+                except OSError:
+                    pass
+            if ntfy_token:
+                break
+    if ntfy_token:
+        headers["Authorization"] = f"Bearer {ntfy_token}"
     req = urllib.request.Request(
         NTFY_URL,
         data=text.encode("utf-8"),
-        headers={"Title": title, "Priority": prio, "Tags": "shield,robot", "Markdown": "yes"},
+        headers=headers,
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=15) as r:

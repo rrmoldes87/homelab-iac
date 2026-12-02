@@ -5,6 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/homelab-ops/aiops.env
 ExecStart=/usr/bin/python3 /opt/homelab-ops/aiops/ai_cluster_benchmark.py
 Nice=10
 TimeoutStartSec=300
