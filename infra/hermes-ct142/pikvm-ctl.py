@@ -143,7 +143,7 @@ def cmd_info(client: PiKVMClient, _args: argparse.Namespace) -> None:
         "url": client.base,
         "temp_c": hw.get("temp", {}).get("cpu"),
         "throttling": hw.get("throttling"),
-        "streamer_online": bool(streamer.get("online")),
+        "streamer_online": bool(src.get("online")),
         "resolution": src.get("resolution"),
         "captured_fps": src.get("captured_fps"),
         "hid_online": hid.get("online"),
@@ -293,7 +293,7 @@ def main() -> int:
     p = sub.add_parser("snapshot", help="Capture screen JPEG (optional OCR or local-ai vision)")
     p.add_argument("output", nargs="?", default="/tmp/pikvm-snapshot.jpg")
     p.add_argument("--ocr", action="store_true", help="Also run PiKVM built-in Tesseract OCR")
-    p.add_argument("--ocr-langs", default="eng,spa")
+    p.add_argument("--ocr-langs", default="eng")
     p.add_argument("--vision", default="", help="Analyze screenshot privately with local-ai vision (qwen3-vl-4b)")
     p.set_defaults(func=cmd_snapshot)
 
