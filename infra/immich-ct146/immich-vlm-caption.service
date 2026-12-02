@@ -7,7 +7,7 @@ Requires=docker.service
 Type=oneshot
 EnvironmentFile=/etc/immich-vlm/api.env
 EnvironmentFile=-/etc/immich-vlm/ntfy.env
-Environment=MAX_ASSETS=100
+Environment=MAX_ASSETS=300
 ExecStart=/usr/bin/python3 /opt/immich-vlm/caption_nightly.py
 Nice=10
 TimeoutStartSec=3600
