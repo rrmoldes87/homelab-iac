@@ -1,0 +1,13 @@
+[Unit]
+Description=Allow CT124 authenticated Mealie/Homebox API integrations
+After=docker.service network-online.target homelab-mealie.service homelab-homebox.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/homelab/n8n-api-firewall.py
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

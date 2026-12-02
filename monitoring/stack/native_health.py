@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded VM103 local read-only native health checks. No secrets or payloads exported."""
 import concurrent.futures,json,time,urllib.request
-PROBES={'qdrant':(18100,'/healthz'),'nextcloud':(18111,'/status.php'),'forgejo':(18116,'/api/healthz'),'grafana':(18300,'/api/health'),'jellyfin':('192.168.1.99',8096,'/health'),'actual':(18107,'/health'),'tei':(18115,'/health'),'ntfy':(18080,'/v1/health'),'homebox':(18088,'/api/v1/status')}
+PROBES={'qdrant':(18100,'/healthz'),'nextcloud':(18111,'/status.php'),'forgejo':(18116,'/api/healthz'),'grafana':(18300,'/api/health'),'jellyfin':('192.168.1.99',8096,'/health'),'actual':(18107,'/health'),'ntfy':(18080,'/v1/health'),'homebox':(18088,'/api/v1/status')}
 def healthy(service,status,body):
  if status!=200:return False
  try:
@@ -15,7 +15,6 @@ def healthy(service,status,body):
   if service=='qdrant':return body.strip()=='healthz check passed'
   if service=='jellyfin':return body.strip()=='Healthy'
   if service=='mlflow':return body.strip()=='OK'
-  if service=='tei':return body.strip()==''
  except (ValueError,TypeError,AttributeError):return False
  return False
 

@@ -26,6 +26,40 @@ PROMPT_ES = (
 )
 
 
+NTFY_URL = os.environ.get("NTFY_URL", "http://192.168.1.92:18080/homelab-alerts")
+
+
+def send_ntfy(ok: int, err: int, total: int, elapsed_s: float, err_samples: list[str]) -> None:
+    token = os.environ.get("NTFY_TOKEN", "").strip()
+    if not token and os.path.exists("/etc/immich-vlm/ntfy.env"):
+        env = load_env("/etc/immich-vlm/ntfy.env")
+        token = env.get("NTFY_TOKEN", "").strip()
+    if ok == 0 and err > 0:
+        title = f"Immich VLM Nocturno: FALLO (0/{total})"
+        prio, tags = "4", "warning,camera"
+    elif err > 0:
+        title = f"Immich VLM Nocturno: {ok}/{total} OK ({err} err)"
+        prio, tags = "2", "camera,sparkles"
+    else:
+        title = f"Immich VLM Nocturno: {ok}/{total} OK"
+        prio, tags = "2", "camera,sparkles"
+    lines = [
+        f"Modelo: `{VLM_MODEL}` (CT 155 Vulkan)",
+        f"Procesadas: **{ok}/{total}** | Errores: **{err}** | Duración: **{elapsed_s:.0f}s**",
+    ]
+    if err_samples:
+        lines.append("Errores: " + "; ".join(err_samples[:3]))
+    headers = {"Title": title, "Priority": prio, "Tags": tags, "Markdown": "yes"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(NTFY_URL, data="\n".join(lines).encode("utf-8"), headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            r.read()
+    except Exception as e:
+        print(f"[immich-vlm] WARN: ntfy notification skipped ({e})", flush=True)
+
+
 def load_env(path: str) -> dict:
     env = {}
     if os.path.exists(path):
@@ -139,7 +173,9 @@ def main() -> int:
     if not assets:
         return 0
 
+    t_start = time.time()
     ok, err = 0, 0
+    err_samples: list[str] = []
     for idx, asset in enumerate(assets, 1):
         aid = asset["id"]
         fname = asset.get("originalFileName", aid)
@@ -158,9 +194,14 @@ def main() -> int:
             print(f"  [{idx}/{len(assets)}] {fname} ({dt:.1f}s): {desc}", flush=True)
         except Exception as e:
             err += 1
+            if len(err_samples) < 3:
+                err_samples.append(f"{fname}: {e}")
             print(f"  [{idx}/{len(assets)}] {fname}: ERROR {e}", flush=True)
 
-    print(f"[immich-vlm] Done: ok={ok}, errors={err}. Hub CT155 auto-unloads model after 300s idle.", flush=True)
+    elapsed_s = time.time() - t_start
+    print(f"[immich-vlm] Done: ok={ok}, errors={err} in {elapsed_s:.0f}s. Hub CT155 auto-unloads model after 300s idle.", flush=True)
+    if not args.dry_run and (ok > 0 or err > 0):
+        send_ntfy(ok, err, len(assets), elapsed_s, err_samples)
     return 0 if ok > 0 or err == 0 else 1
 
 
