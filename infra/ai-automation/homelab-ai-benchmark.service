@@ -5,7 +5,9 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/homelab-hc/homelab-ai-benchmark.env
 EnvironmentFile=-/etc/homelab-ops/aiops.env
 ExecStart=/usr/bin/python3 /opt/homelab-ops/aiops/ai_cluster_benchmark.py
 Nice=10
 TimeoutStartSec=300
+ExecStopPost=/bin/sh -c '[ -n "$HC_PING_URL" ] && curl -fsS -m 10 --retry 2 "$HC_PING_URL$([ "$SERVICE_RESULT" = "success" ] || echo /fail)" >/dev/null || true'

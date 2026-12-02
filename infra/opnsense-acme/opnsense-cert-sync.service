@@ -4,4 +4,6 @@ After=network-online.target
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/homelab-hc/opnsense-cert-sync.env
 ExecStart=/usr/bin/python3 /opt/homelab-certs/sync_opnsense_cert.py
+ExecStopPost=/bin/sh -c '[ -n "$HC_PING_URL" ] && curl -fsS -m 10 --retry 2 "$HC_PING_URL$([ "$SERVICE_RESULT" = "success" ] || echo /fail)" >/dev/null || true'

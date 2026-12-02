@@ -5,5 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/homelab-hc/homelab-drift-check.env
 EnvironmentFile=-/root/.config/homelab-github-sync/ntfy.env
 ExecStart=/usr/bin/python3 /home/<TU_USUARIO>/projects/homelab-services-vm103/tools/homelab-drift-check.py --notify
+ExecStopPost=/bin/sh -c '[ -n "$HC_PING_URL" ] && curl -fsS -m 10 --retry 2 "$HC_PING_URL$([ "$SERVICE_RESULT" = "success" ] || echo /fail)" >/dev/null || true'

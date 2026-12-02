@@ -5,9 +5,11 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/homelab-hc/immich-vlm-caption.env
 EnvironmentFile=/etc/immich-vlm/api.env
 EnvironmentFile=-/etc/immich-vlm/ntfy.env
 Environment=MAX_ASSETS=300
 ExecStart=/usr/bin/python3 /opt/immich-vlm/caption_nightly.py
 Nice=10
 TimeoutStartSec=3600
+ExecStopPost=/bin/sh -c '[ -n "$HC_PING_URL" ] && curl -fsS -m 10 --retry 2 "$HC_PING_URL$([ "$SERVICE_RESULT" = "success" ] || echo /fail)" >/dev/null || true'
