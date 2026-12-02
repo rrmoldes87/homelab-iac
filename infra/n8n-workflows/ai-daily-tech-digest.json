@@ -124,6 +124,19 @@
         "rawContentType": "text/plain",
         "body": "={{ $json.choices[0].message.content }}"
       }
+    },
+    {
+      "id": "6",
+      "name": "Manual / CLI Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        480
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
     }
   ],
   "connections": {
@@ -165,6 +178,17 @@
         [
           {
             "node": "Send Briefing to Ntfy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual / CLI Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Homelab & AI News RSS",
             "type": "main",
             "index": 0
           }
