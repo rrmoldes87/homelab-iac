@@ -1,0 +1,11 @@
+[Unit]
+Description=Conservative homelab CPU cooling policy
+After=multi-user.target cpu-thermal-tuning.service urano-thermal-tuning.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/sbin/homelab-cooling.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
