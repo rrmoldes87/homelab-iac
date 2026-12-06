@@ -2034,16 +2034,15 @@ http:
       rootCAs:
       - /etc/traefik/upstream-ca/pikvm.pem
 tls:
-  certificates:
-  - certFile: /etc/traefik/certs/1c8d2009712e492785c4770603dda67ecbeb3a2f0ee1d1d2a68eaa5694823f5f.crt
-    keyFile: /etc/traefik/certs/1c8d2009712e492785c4770603dda67ecbeb3a2f0ee1d1d2a68eaa5694823f5f.key
-  - certFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.crt
-    keyFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.key
   stores:
     default:
-      defaultCertificate:
-        certFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.crt
-        keyFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.key
+      defaultGeneratedCert:
+        resolver: cloudflare
+        domain:
+          main: <TU_DOMINIO>
+          sans:
+          - '*.<TU_DOMINIO>'
+          - '*.lan.<TU_DOMINIO>'
   options:
     default:
       minVersion: VersionTLS13

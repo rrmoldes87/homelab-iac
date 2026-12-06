@@ -84,11 +84,13 @@ if [ ! -L "$AUTH" ]; then
 fi
 
 if [ -n "$EXTRA_BODY" ]; then
-  if ! grep -qF -- "$EXTRA_BODY" "$AUTH"; then
-    printf '%s\n' "$EXTRA_PUB" >> "$AUTH"
-    echo "$LABEL ($TARGET_USER): ML-DSA-44 ADDED"
-  else
-    echo "$LABEL ($TARGET_USER): ML-DSA-44 OK"
+  if command -v ssh >/dev/null 2>&1 && ssh -Q key 2>/dev/null | grep -qx 'ssh-mldsa44-ed25519'; then
+    if ! grep -qF -- "$EXTRA_BODY" "$AUTH"; then
+      printf '%s\n' "$EXTRA_PUB" >> "$AUTH"
+      echo "$LABEL ($TARGET_USER): ML-DSA-44 ADDED"
+    else
+      echo "$LABEL ($TARGET_USER): ML-DSA-44 OK"
+    fi
   fi
 fi
 
@@ -125,11 +127,20 @@ EOF
 
 HELPER_B64="$(printf '%s\n' "$SYNC_HELPER" | base64 -w0)"
 
+MLDSA_PUB_B64=""
+MLDSA_BODY_B64=""
+if [[ -r "$PIKVM_MLDSA_PUBKEY" ]]; then
+  MLDSA_PUB="$(head -n1 "$PIKVM_MLDSA_PUBKEY")"
+  MLDSA_BODY="$(awk '{print $2}' <<<"$MLDSA_PUB")"
+  MLDSA_PUB_B64="$(printf '%s' "$MLDSA_PUB" | base64 -w0)"
+  MLDSA_BODY_B64="$(printf '%s' "$MLDSA_BODY" | base64 -w0)"
+fi
+
 # 1. Proxmox cluster hosts (shared /etc/pve/priv/authorized_keys)
 FIRST_HOST="${HOSTS%% *}"
 echo "=== Syncing Proxmox cluster authorized_keys via $FIRST_HOST ==="
 printf '%s' "$HELPER_B64" | ssh -o BatchMode=yes -o ConnectTimeout=5 "$FIRST_HOST" \
-  "set -eu; base64 -d | sh -s -- 'proxmox-cluster' 'root' '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64'"
+  "set -eu; base64 -d | sh -s -- 'proxmox-cluster' 'root' '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64' '$MLDSA_PUB_B64' '$MLDSA_BODY_B64'"
 
 # 2. All running LXC CTs across Proxmox hosts
 for host in $HOSTS; do
@@ -137,9 +148,9 @@ for host in $HOSTS; do
   ssh -o BatchMode=yes -o ConnectTimeout=5 "$host" "
     set -eu
     for vmid in \$(pct list | awk '\$2==\"running\"{print \$1}'); do
-      printf '%s' '$HELPER_B64' | base64 -d | pct exec \$vmid -- sh -s -- \"$host:CT\${vmid}\" 'root' '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64'
+      printf '%s' '$HELPER_B64' | base64 -d | pct exec \$vmid -- sh -s -- \"$host:CT\${vmid}\" 'root' '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64' '$MLDSA_PUB_B64' '$MLDSA_BODY_B64'
       for u in $EXTRA_USERS; do
-        printf '%s' '$HELPER_B64' | base64 -d | pct exec \$vmid -- sh -s -- \"$host:CT\${vmid}\" \"\$u\" '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64'
+        printf '%s' '$HELPER_B64' | base64 -d | pct exec \$vmid -- sh -s -- \"$host:CT\${vmid}\" \"\$u\" '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64' '$MLDSA_PUB_B64' '$MLDSA_BODY_B64'
       done
     done
   "
@@ -150,20 +161,12 @@ for target in $EXTRA_SSH_TARGETS; do
   echo "=== Syncing VM target $target ==="
   remote_user="${target%@*}"
   printf '%s' "$HELPER_B64" | ssh -o BatchMode=yes -o ConnectTimeout=5 "$target" \
-    "set -eu; base64 -d | sh -s -- 'vm:$target' '$remote_user' '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64'"
+    "set -eu; base64 -d | sh -s -- 'vm:$target' '$remote_user' '$PUBKEY_B64' '$KEY_BODY_B64' '$PRUNE_BODY_B64' '$MLDSA_PUB_B64' '$MLDSA_BODY_B64'"
 done
 
 # 4. PiKVM (read-only rootfs; installs ML-DSA-44 + P-384 if available)
 if [[ -n "$PIKVM_TARGET" ]]; then
   echo "=== Syncing PiKVM $PIKVM_TARGET ==="
-  MLDSA_PUB_B64=""
-  MLDSA_BODY_B64=""
-  if [[ -r "$PIKVM_MLDSA_PUBKEY" ]]; then
-    MLDSA_PUB="$(head -n1 "$PIKVM_MLDSA_PUBKEY")"
-    MLDSA_BODY="$(awk '{print $2}' <<<"$MLDSA_PUB")"
-    MLDSA_PUB_B64="$(printf '%s' "$MLDSA_PUB" | base64 -w0)"
-    MLDSA_BODY_B64="$(printf '%s' "$MLDSA_BODY" | base64 -w0)"
-  fi
   printf '%s' "$HELPER_B64" | ssh -o BatchMode=yes -o ConnectTimeout=5 "$PIKVM_TARGET" "
     set -eu
     rw </dev/null

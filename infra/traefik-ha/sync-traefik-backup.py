@@ -50,8 +50,9 @@ for resolver_data in acme.values():
 
 tls_opts = (dyn.get("tls") or {}).get("options")
 dyn["tls"] = {"certificates": certs_out}
-if default_entry:
-    dyn["tls"]["stores"] = {"default": {"defaultCertificate": default_entry}}
+effective_default = default_entry or (certs_out[0] if certs_out else None)
+if effective_default:
+    dyn["tls"]["stores"] = {"default": {"defaultCertificate": effective_default}}
 if tls_opts:
     dyn["tls"]["options"] = tls_opts
 
@@ -59,12 +60,12 @@ with open("/tmp/traefik-sync-dynamic.yaml", "w") as f:
     yaml.safe_dump(dyn, f, sort_keys=False, allow_unicode=True)
 
 subprocess.check_call(["pct", "exec", "152", "--", "mkdir", "-p", "/opt/traefik/certs", "/opt/traefik/logs"])
-subprocess.check_call(["pct", "push", "152", "/tmp/traefik-sync-dynamic.yaml", "/opt/traefik/dynamic.yaml", "--perms", "0644"])
 if default_entry:
     subprocess.check_call(["pct", "push", "152", "/tmp/traefik-sync-certs/default.crt", "/opt/traefik/certs/default.crt"])
     subprocess.check_call(["pct", "push", "152", "/tmp/traefik-sync-certs/default.key", "/opt/traefik/certs/default.key", "--perms", "0600"])
 for i in range(idx):
     subprocess.check_call(["pct", "push", "152", f"/tmp/traefik-sync-certs/cert-{i}.crt", f"/opt/traefik/certs/cert-{i}.crt"])
     subprocess.check_call(["pct", "push", "152", f"/tmp/traefik-sync-certs/cert-{i}.key", f"/opt/traefik/certs/cert-{i}.key", "--perms", "0600"])
+subprocess.check_call(["pct", "push", "152", "/tmp/traefik-sync-dynamic.yaml", "/opt/traefik/dynamic.yaml", "--perms", "0644"])
 
 print(f"SYNC_OK: routers={len(dyn.get('http',{}).get('routers',{}))} certs={len(certs_out)}")

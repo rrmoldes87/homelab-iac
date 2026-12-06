@@ -43,6 +43,15 @@ if [ -z "$PQ_LIST" ]; then
   exit 0
 fi
 
+# Generate ML-DSA-44+Ed25519 host key if supported (OpenSSH >=10.6) and missing
+if command -v ssh >/dev/null 2>&1 && ssh -Q key 2>/dev/null | grep -qx 'ssh-mldsa44-ed25519'; then
+  if [ ! -f /etc/ssh/ssh_host_mldsa44_ed25519_key ]; then
+    ssh-keygen -q -t mldsa44-ed25519 -N "" -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+    chmod 600 /etc/ssh/ssh_host_mldsa44_ed25519_key
+    chmod 644 /etc/ssh/ssh_host_mldsa44_ed25519_key.pub
+  fi
+fi
+
 # Generate NIST P-384 host key if missing
 if [ ! -f /etc/ssh/ssh_host_ecdsa384_key ]; then
   ssh-keygen -q -t ecdsa -b 384 -N "" -f /etc/ssh/ssh_host_ecdsa384_key
@@ -110,22 +119,19 @@ rm -f "$ERR_FILE"
 [ -n "$CONF_BACKUP" ] && rm -f "$CONF_BACKUP"
 [ -n "$MAIN_BACKUP" ] && rm -f "$MAIN_BACKUP"
 
-# Reload or restart daemon cleanly (socket-activated ssh.socket must restart ssh.service, not SIGHUP)
+# Restart listener cleanly (safe for active sessions; avoids SIGHUP/ssh.socket bind conflicts)
 if command -v systemctl >/dev/null 2>&1; then
-  if systemctl is-active --quiet ssh.socket; then
+  systemctl daemon-reload 2>/dev/null || true
+  if systemctl list-unit-files ssh.service 2>/dev/null | grep -q '^ssh\.service'; then
     systemctl restart ssh.service
-  elif systemctl is-active --quiet sshd.socket; then
+  elif systemctl list-unit-files sshd.service 2>/dev/null | grep -q '^sshd\.service'; then
     systemctl restart sshd.service
-  elif systemctl is-active --quiet ssh.service; then
-    systemctl reload ssh.service
-  elif systemctl is-active --quiet sshd.service; then
-    systemctl reload sshd.service
   else
-    echo "$LABEL: ERROR no active ssh/sshd service or socket found" >&2
+    echo "$LABEL: ERROR no ssh/sshd systemd unit found" >&2
     exit 1
   fi
 elif command -v service >/dev/null 2>&1; then
-  service ssh reload || service sshd reload
+  service ssh restart || service sshd restart
 fi
 
 mkdir -p /run/sshd && chmod 0755 /run/sshd
