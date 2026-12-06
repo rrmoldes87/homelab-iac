@@ -36,6 +36,7 @@ certificatesResolvers:
         propagation:
           disableChecks: true
           delayBeforeChecks: 60s
+      keyType: EC384
 metrics:
   prometheus:
     entryPoint: metrics

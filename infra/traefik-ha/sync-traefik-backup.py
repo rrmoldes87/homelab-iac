@@ -48,9 +48,12 @@ for resolver_data in acme.values():
         certs_out.append({"certFile": f"/etc/traefik/certs/cert-{idx}.crt", "keyFile": f"/etc/traefik/certs/cert-{idx}.key"})
         idx += 1
 
+tls_opts = (dyn.get("tls") or {}).get("options")
 dyn["tls"] = {"certificates": certs_out}
 if default_entry:
     dyn["tls"]["stores"] = {"default": {"defaultCertificate": default_entry}}
+if tls_opts:
+    dyn["tls"]["options"] = tls_opts
 
 with open("/tmp/traefik-sync-dynamic.yaml", "w") as f:
     yaml.safe_dump(dyn, f, sort_keys=False, allow_unicode=True)

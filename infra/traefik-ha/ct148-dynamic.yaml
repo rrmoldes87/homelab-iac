@@ -2044,3 +2044,6 @@ tls:
       defaultCertificate:
         certFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.crt
         keyFile: /etc/traefik/certs/b9604d4695019ba2dbcbf8f59b1196e4f957e39268c95b6d93af80085be4154a.key
+  options:
+    default:
+      minVersion: VersionTLS13
