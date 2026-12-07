@@ -2,7 +2,7 @@
 """Bounded, read-only aggregate exporter. Never reads messages/prompts or exports identities."""
 import concurrent.futures,hashlib,http.client,http.server,json,os,pathlib,shlex,sqlite3,ssl,subprocess,threading,time,urllib.request,base64
 HOME=pathlib.Path('/home/<TU_USUARIO>'); PRIVATE=HOME/'.config/homelab-monitoring'; KEY=HOME/'.ssh/proxmox_homelab_ed25519'
-SSH=['ssh','-i',str(KEY),'-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=8']
+SSH=['ssh','-F','/dev/null','-i',str(KEY),'-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=8']
 def run(cmd):return subprocess.check_output(cmd,text=True,timeout=80)
 def remote(ip,cmd):return run(SSH+['root@'+ip,cmd])
 def env(path):return {k:v.strip().strip('"').strip("'") for k,v in (x.removeprefix('export ').split('=',1) for x in pathlib.Path(path).read_text().splitlines() if '=' in x and not x.lstrip().startswith('#'))}

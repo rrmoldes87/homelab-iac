@@ -1,0 +1,15 @@
+{
+  "job_id": "5c08ab0e41e9",
+  "name": "obsidian_daily_review",
+  "model": "gpt-6.1-sol",
+  "provider": "openai-codex",
+  "apply_command": "hermes cron edit 5c08ab0e41e9 --model gpt-6.1-sol --provider openai-codex",
+  "verify_command": "hermes cron run 5c08ab0e41e9",
+  "preserve": ["prompt", "schedule", "deliver", "skills", "workdir"],
+  "verification": {
+    "date": "2026-12-07",
+    "execution_id": "7cd8b9bfde65441588cd6cb951ff2526",
+    "status": "completed",
+    "failure_streak": 0
+  }
+}
