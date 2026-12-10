@@ -10,3 +10,4 @@ Providers OIDC nativos creados en Authentik (`CT 147`, sin secretos en Git):
 | `forgejo` | Forgejo (`VM 103`) | Provider listo (`HTTP 200`); credenciales en `CT 147:/etc/homelab-oidc/providers.env` (`0600`) | `https://auth.<TU_DOMINIO>/application/o/forgejo/.well-known/openid-configuration` |
 | `paperless` | Paperless-ngx (`CT 145`) | Provider listo (`HTTP 200`); credenciales en `CT 147:/etc/homelab-oidc/providers.env` (`0600`) | `https://auth.<TU_DOMINIO>/application/o/paperless/.well-known/openid-configuration` |
 | `audiobookshelf` | Audiobookshelf (`VM 103`) | Provider listo (`HTTP 200`); credenciales en `CT 147:/etc/homelab-oidc/providers.env` (`0600`) | `https://auth.<TU_DOMINIO>/application/o/audiobookshelf/.well-known/openid-configuration` |
+| `arcane` | Arcane Docker (`CT 151`) | **Activo y verificado** (OIDC + mapping `authentik Admins` → `role_admin`) | `https://auth.<TU_DOMINIO>/application/o/arcane/.well-known/openid-configuration` |

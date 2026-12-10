@@ -4,107 +4,107 @@ services:
     container_name: ai-embeddings-bge-m3
     restart: unless-stopped
     ports:
-      - "8081:8081"
+    - 8081:8081
     environment:
-      - LLAMA_ARG_PORT=8081
+    - LLAMA_ARG_PORT=8081
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8081/health || exit 1"]
+      test:
+      - CMD-SHELL
+      - curl -fsS http://127.0.0.1:8081/health || exit 1
       interval: 30s
       timeout: 5s
       retries: 3
     devices:
-      - /dev/dri/renderD128:/dev/dri/renderD128
+    - /dev/dri/renderD128:/dev/dri/renderD128
     mem_limit: 1536m
     volumes:
-      - /opt/ai-voice-rag/models:/models:ro
+    - /opt/ai-voice-rag/models:/models:ro
     command:
-      - -m
-      - /models/bge-m3-q8_0.gguf
-      - --embedding
-      - --pooling
-      - cls
-      - -ngl
-      - "0"
-      - -c
-      - "2048"
-      - -ub
-      - "2048"
-      - -t
-      - "6"
-      - --host
-      - "0.0.0.0"
-      - --port
-      - "8081"
-      - --metrics
-      - --no-ui
-
+    - -m
+    - /models/bge-m3-q8_0.gguf
+    - --embedding
+    - --pooling
+    - cls
+    - -ngl
+    - '0'
+    - -c
+    - '2048'
+    - -ub
+    - '2048'
+    - -t
+    - '6'
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8081'
+    - --metrics
+    - --no-ui
   reranker-bge-v2-m3:
     image: ghcr.io/ggml-org/llama.cpp:server-vulkan
     container_name: ai-reranker-bge-v2-m3
     restart: unless-stopped
     ports:
-      - "8082:8082"
+    - 8082:8082
     environment:
-      - LLAMA_ARG_PORT=8082
+    - LLAMA_ARG_PORT=8082
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8082/health || exit 1"]
+      test:
+      - CMD-SHELL
+      - curl -fsS http://127.0.0.1:8082/health || exit 1
       interval: 30s
       timeout: 5s
       retries: 3
     devices:
-      - /dev/dri/renderD128:/dev/dri/renderD128
+    - /dev/dri/renderD128:/dev/dri/renderD128
     mem_limit: 1536m
     volumes:
-      - /opt/ai-voice-rag/models:/models:ro
+    - /opt/ai-voice-rag/models:/models:ro
     command:
-      - -m
-      - /models/bge-reranker-v2-m3-Q8_0.gguf
-      - --reranking
-      - -ngl
-      - "99"
-      - -c
-      - "2048"
-      - -ub
-      - "2048"
-      - -t
-      - "4"
-      - --host
-      - "0.0.0.0"
-      - --port
-      - "8082"
-      - --metrics
-      - --no-ui
-
+    - -m
+    - /models/bge-reranker-v2-m3-Q8_0.gguf
+    - --reranking
+    - -ngl
+    - '99'
+    - -c
+    - '2048'
+    - -ub
+    - '2048'
+    - -t
+    - '4'
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8082'
+    - --metrics
+    - --no-ui
   wyoming-whisper:
     image: rhasspy/wyoming-whisper:latest
     container_name: ai-wyoming-whisper
     restart: unless-stopped
     ports:
-      - "10300:10300"
+    - 10300:10300
     mem_limit: 1536m
     volumes:
-      - /opt/ai-voice-rag/data/whisper:/data
+    - /opt/ai-voice-rag/data/whisper:/data
     command:
-      - --model
-      - small-int8
-      - --language
-      - es
-      - --beam-size
-      - "3"
-
+    - --model
+    - small-int8
+    - --language
+    - es
+    - --beam-size
+    - '3'
   wyoming-piper:
     image: rhasspy/wyoming-piper:latest
     container_name: ai-wyoming-piper
     restart: unless-stopped
     ports:
-      - "10200:10200"
+    - 10200:10200
     mem_limit: 512m
     volumes:
-      - /opt/ai-voice-rag/data/piper:/data
+    - /opt/ai-voice-rag/data/piper:/data
     command:
-      - --voice
-      - es_ES-davefx-medium
-
+    - --voice
+    - es_ES-davefx-medium
   wyoming-openwakeword:
     image: rhasspy/wyoming-openwakeword:latest
     container_name: ai-wyoming-openwakeword
@@ -112,11 +112,10 @@ services:
     network_mode: host
     mem_limit: 512m
     command:
-      - --preload-model
-      - ok_nabu
-      - --preload-model
-      - hey_jarvis
-
+    - --preload-model
+    - ok_nabu
+    - --preload-model
+    - hey_jarvis
   wyoming-openai-bridge:
     build:
       context: ./bridge
@@ -125,43 +124,56 @@ services:
     container_name: ai-wyoming-openai-bridge
     restart: unless-stopped
     ports:
-      - "8083:8083"
+    - 8083:8083
     mem_limit: 512m
     environment:
-      - WHISPER_HOST=wyoming-whisper
-      - WHISPER_PORT=10300
-      - PIPER_HOST=wyoming-piper
-      - PIPER_PORT=10200
-      - DEFAULT_LANGUAGE=es
+    - WHISPER_HOST=wyoming-whisper
+    - WHISPER_PORT=10300
+    - PIPER_HOST=wyoming-piper
+    - PIPER_PORT=10200
+    - DEFAULT_LANGUAGE=es
     depends_on:
-      - wyoming-whisper
-      - wyoming-piper
+    - wyoming-whisper
+    - wyoming-piper
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8083/health >/dev/null || exit 1"]
+      test:
+      - CMD-SHELL
+      - curl -fsS http://127.0.0.1:8083/health >/dev/null || exit 1
       interval: 30s
       timeout: 5s
       retries: 3
-
-  dozzle-agent:
-    image: amir20/dozzle:latest
-    container_name: homelab-dozzle-agent
-    command: agent
-    restart: unless-stopped
-    ports:
-      - "7007:7007"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    environment:
-      - DOZZLE_HOSTNAME=ai-voice-rag-ct156
-
   rpc-worker:
     image: homelab/llama-swap-rpc-vulkan:v278
     container_name: ai-rpc-worker-jupiter
     restart: unless-stopped
     ports:
-      - "50052:50052"
+    - 50052:50052
     mem_limit: 7168m
     volumes:
-      - /opt/ai-voice-rag/rpc-cache:/root/.cache/llama.cpp/rpc
-    entrypoint: ["/usr/local/bin/ggml-rpc-server"]
-    command: ["-H", "0.0.0.0", "-p", "50052", "-t", "6", "-d", "CPU", "-c"]
+    - /opt/ai-voice-rag/rpc-cache:/root/.cache/llama.cpp/rpc
+    entrypoint:
+    - /usr/local/bin/ggml-rpc-server
+    command:
+    - -H
+    - 0.0.0.0
+    - -p
+    - '50052'
+    - -t
+    - '6'
+    - -d
+    - CPU
+    - -c
+  arcane-agent:
+    image: ghcr.io/getarcaneapp/agent:latest
+    container_name: homelab-arcane-agent
+    restart: unless-stopped
+    init: true
+    cgroup: host
+    stop_grace_period: 15s
+    env_file:
+    - /etc/homelab-arcane-agent.env
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - arcane-agent-data:/app/data
+volumes:
+  arcane-agent-data: null

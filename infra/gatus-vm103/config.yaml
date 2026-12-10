@@ -71,49 +71,49 @@ endpoints:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Home Assistant
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://haos.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Vaultwarden
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://vaultwarden.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Authentik SSO
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://auth.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Uptime Kuma
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://kuma.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Glance Dashboard
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://glance.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Homelable
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://homelable.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: n8n Workflows
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://n8n.<TU_DOMINIO>/
   interval: 30s
   conditions:
@@ -182,7 +182,7 @@ endpoints:
   conditions:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
-- name: SearXNG BÃºsqueda
+- name: "SearXNG B\xC3\xBAsqueda"
   group: Productividad & IA
   url: https://search.<TU_DOMINIO>/
   interval: 30s
@@ -280,23 +280,16 @@ endpoints:
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
-- name: Dozzle Logs
+- name: Arcane Docker
   group: Plataforma & Observabilidad
-  url: https://dozzle.<TU_DOMINIO>/
+  url: https://docker.<TU_DOMINIO>/api/health
   interval: 60s
   conditions:
-  - '[STATUS] < 500'
+  - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: VictoriaLogs
   group: Plataforma & Observabilidad
   url: https://logs.<TU_DOMINIO>/
-  interval: 60s
-  conditions:
-  - '[STATUS] < 500'
-  - '[CERTIFICATE_EXPIRATION] > 168h'
-- name: Dockge
-  group: Plataforma & Observabilidad
-  url: https://dockge.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
@@ -392,14 +385,14 @@ endpoints:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Wallos Suscripciones
-  group: DomÃ³tica & Seguridad
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://wallos.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
-- name: LubeLogger VehÃ­culos
-  group: DomÃ³tica & Seguridad
+- name: "LubeLogger Veh\xC3\xADculos"
+  group: "Dom\xC3\xB3tica & Seguridad"
   url: https://garage.<TU_DOMINIO>/
   interval: 60s
   conditions:

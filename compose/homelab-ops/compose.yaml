@@ -9,18 +9,6 @@ services:
     - /opt/homelab-ops/data/beszel:/beszel_data
     environment:
     - TZ=Europe/Madrid
-  dozzle:
-    image: amir20/dozzle:latest
-    container_name: ops-dozzle
-    restart: unless-stopped
-    ports:
-    - 8080:8080
-    volumes:
-    - /var/run/docker.sock:/var/run/docker.sock:ro
-    environment:
-    - DOZZLE_NO_ANALYTICS=true
-    - DOZZLE_REMOTE_AGENT=192.168.1.89:7007,192.168.1.90:7007,192.168.1.91:7007,192.168.1.92:7007,192.168.1.93:7007,192.168.1.94:7007,192.168.1.95:7007,192.168.1.96:7007,192.168.1.99:7007,192.168.1.175:7007
-    - TZ=Europe/Madrid
   victorialogs:
     image: victoriametrics/victoria-logs:latest
     container_name: ops-victorialogs
@@ -44,19 +32,6 @@ services:
     volumes:
     - /opt/homelab-ops/data/wallos/db:/var/www/html/db
     - /opt/homelab-ops/data/wallos/logos:/var/www/html/images/uploads/logos
-  dockge:
-    image: louislam/dockge:1
-    container_name: ops-dockge
-    restart: unless-stopped
-    ports:
-    - 5001:5001
-    volumes:
-    - /var/run/docker.sock:/var/run/docker.sock
-    - /opt/homelab-ops/data/dockge:/app/data
-    - /opt/homelab-ops:/opt/homelab-ops
-    environment:
-    - DOCKGE_STACKS_DIR=/opt/homelab-ops
-    - TZ=Europe/Madrid
   scrutiny:
     image: ghcr.io/analogj/scrutiny:master-omnibus
     container_name: ops-scrutiny
@@ -139,3 +114,37 @@ services:
     - PING_BODY_LIMIT=10000
     volumes:
     - /opt/homelab-ops/data/healthchecks:/config
+  arcane:
+    image: ghcr.io/getarcaneapp/manager:latest
+    container_name: ops-arcane
+    restart: unless-stopped
+    stop_grace_period: 15s
+    cgroup: host
+    ports:
+    - 3552:3552
+    env_file:
+    - /etc/homelab-ops/arcane.env
+    environment:
+    - TZ=Europe/Madrid
+    - PUID=0
+    - PGID=0
+    - ARCANE_APP_URL=https://docker.<TU_DOMINIO>
+    - ARCANE_PROJECTS_DIRECTORY=/opt/homelab-ops
+    - ARCANE_TRUSTED_PROXIES=192.168.1.96/32,192.168.1.98/32
+    - ARCANE_AGENT_TRANSPORT=auto
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - /opt/homelab-ops/data/arcane:/app/data
+    - /opt/homelab-ops:/opt/homelab-ops
+    - /etc/homelab-ops:/etc/homelab-ops:ro
+    healthcheck:
+      test:
+      - CMD
+      - ./arcane
+      - health
+      - --timeout
+      - 2s
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s

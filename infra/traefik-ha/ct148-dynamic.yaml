@@ -549,23 +549,6 @@ http:
       middlewares:
       - security-headers
       tls: {}
-    homelab-ops-dockge:
-      entryPoints:
-      - websecure
-      rule: Host(`dockge.<TU_DOMINIO>`)
-      service: homelab-ops-dockge
-      middlewares:
-      - security-headers
-      tls: {}
-    homelab-ops-dozzle:
-      entryPoints:
-      - websecure
-      rule: Host(`dozzle.<TU_DOMINIO>`)
-      service: homelab-ops-dozzle
-      middlewares:
-      - authentik-sso
-      - security-headers
-      tls: {}
     homelab-ops-healthchecks:
       entryPoints:
       - websecure
@@ -1443,6 +1426,14 @@ http:
       - lan-only
       - security-headers
       - rate-limit
+    homelab-ops-arcane:
+      entryPoints:
+      - websecure
+      rule: Host(`docker.<TU_DOMINIO>`)
+      service: homelab-ops-arcane
+      middlewares:
+      - security-headers
+      tls: {}
   services:
     actual-budget:
       loadBalancer:
@@ -1629,16 +1620,6 @@ http:
       loadBalancer:
         servers:
         - url: http://192.168.1.97:8090
-        passHostHeader: true
-    homelab-ops-dockge:
-      loadBalancer:
-        servers:
-        - url: http://192.168.1.97:5001
-        passHostHeader: true
-    homelab-ops-dozzle:
-      loadBalancer:
-        servers:
-        - url: http://192.168.1.97:8080
         passHostHeader: true
     homelab-ops-healthchecks:
       loadBalancer:
@@ -1936,6 +1917,11 @@ http:
         responseForwarding:
           flushInterval: -1ms
         serversTransport: strict-pikvm
+    homelab-ops-arcane:
+      loadBalancer:
+        servers:
+        - url: http://192.168.1.97:3552
+        passHostHeader: true
   middlewares:
     authentik-sso:
       forwardAuth:
@@ -1989,7 +1975,7 @@ http:
           updateIntervalSeconds: 15
           crowdsecLapiScheme: http
           crowdsecLapiHost: 192.168.1.96:8085
-          crowdsecLapiKey: <CROWDSEC_BOUNCER_LAPI_KEY>
+          crowdsecLapiKey: C0zaaKnlGa/S+VQLKi/Qge27sMqB6bOY3wkI8NzjJ04
           clientTrustedIPs:
           - 127.0.0.1/32
           - 192.168.0.0/16
