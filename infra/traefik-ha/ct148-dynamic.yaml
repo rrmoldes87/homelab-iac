@@ -1975,7 +1975,7 @@ http:
           updateIntervalSeconds: 15
           crowdsecLapiScheme: http
           crowdsecLapiHost: 192.168.1.96:8085
-          crowdsecLapiKey: C0zaaKnlGa/S+VQLKi/Qge27sMqB6bOY3wkI8NzjJ04
+          crowdsecLapiKey: <CROWDSEC_BOUNCER_LAPI_KEY>
           clientTrustedIPs:
           - 127.0.0.1/32
           - 192.168.0.0/16

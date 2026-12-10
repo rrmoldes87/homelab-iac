@@ -19,6 +19,8 @@ SECRET_PATTERNS = [
     (re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"), "Private Key"),
     (re.compile(r'(CF_DNS_API_TOKEN|OPNSENSE_API_SECRET)\s*[:=]\s*[\'"`]?[A-Za-z0-9_-]{20,}'), "Hardcoded API Token"),
     (re.compile(r"auth_pass\s+(?!\$\{)[A-Za-z0-9_!@#%^&*-]{4,}"), "Hardcoded Keepalived VRRP Password"),
+    (re.compile(r"crowdsecLapiKey\s*:\s*(?!<)[A-Za-z0-9_+/=-]{16,}"), "Hardcoded CrowdSec LAPI Key"),
+    (re.compile(r"arc_(?:etkn_)?[A-Za-z0-9_.-]{20,}"), "Hardcoded Arcane Token/API Key"),
 ]
 
 errors = []

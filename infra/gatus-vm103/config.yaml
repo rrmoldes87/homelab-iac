@@ -71,49 +71,49 @@ endpoints:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Home Assistant
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://haos.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Vaultwarden
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://vaultwarden.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Authentik SSO
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://auth.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Uptime Kuma
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://kuma.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Glance Dashboard
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://glance.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Homelable
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://homelable.<TU_DOMINIO>/
   interval: 30s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: n8n Workflows
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://n8n.<TU_DOMINIO>/
   interval: 30s
   conditions:
@@ -182,7 +182,7 @@ endpoints:
   conditions:
   - '[STATUS] == 200'
   - '[CERTIFICATE_EXPIRATION] > 168h'
-- name: "SearXNG B\xC3\xBAsqueda"
+- name: SearXNG BÃºsqueda
   group: Productividad & IA
   url: https://search.<TU_DOMINIO>/
   interval: 30s
@@ -385,14 +385,14 @@ endpoints:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
 - name: Wallos Suscripciones
-  group: "Dom\xC3\xB3tica & Seguridad"
+  group: DomÃ³tica & Seguridad
   url: https://wallos.<TU_DOMINIO>/
   interval: 60s
   conditions:
   - '[STATUS] < 500'
   - '[CERTIFICATE_EXPIRATION] > 168h'
-- name: "LubeLogger Veh\xC3\xADculos"
-  group: "Dom\xC3\xB3tica & Seguridad"
+- name: LubeLogger VehÃ­culos
+  group: DomÃ³tica & Seguridad
   url: https://garage.<TU_DOMINIO>/
   interval: 60s
   conditions:
