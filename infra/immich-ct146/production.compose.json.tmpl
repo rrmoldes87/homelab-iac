@@ -50,7 +50,7 @@
         "44",
         "992"
       ],
-      "mem_limit": "1536m"
+      "mem_limit": "2048m"
     },
     "redis": {
       "image": "docker.io/valkey/valkey:9",
@@ -78,7 +78,8 @@
         "IMMICH_PORT": "3003",
         "MACHINE_LEARNING_MODEL_INTRA_OP_THREADS": "4",
         "MACHINE_LEARNING_MODEL_INTER_OP_THREADS": "1",
-        "MACHINE_LEARNING_MODEL_TTL": "120"
+        "MACHINE_LEARNING_MODEL_TTL": "120",
+        "MACHINE_LEARNING_WORKERS": "1"
       },
       "volumes": [
         "immich-ml-cache-production:/cache"
@@ -90,7 +91,7 @@
         "44",
         "992"
       ],
-      "mem_limit": "4096m"
+      "mem_limit": "6144m"
     }
   },
   "volumes": {
