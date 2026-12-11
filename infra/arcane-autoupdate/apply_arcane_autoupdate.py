@@ -1,11 +1,26 @@
 #!/usr/bin/env python3
-"""Apply and verify declarative Arcane Auto-Update & ntfy notification policy across all environments."""
+"""Apply and verify declarative Arcane Auto-Update, Scheduled Prune & ntfy policy across all environments."""
 import argparse
 import json
 import pathlib
 import sys
 import urllib.error
 import urllib.request
+
+
+PRUNE_KEYS = (
+    "scheduledPruneEnabled",
+    "scheduledPruneInterval",
+    "pruneContainerMode",
+    "pruneContainerUntil",
+    "pruneImageMode",
+    "pruneImageUntil",
+    "pruneVolumeMode",
+    "pruneNetworkMode",
+    "pruneNetworkUntil",
+    "pruneBuildCacheMode",
+    "pruneBuildCacheUntil",
+)
 
 
 def load_env_file(path: str) -> dict:
@@ -45,17 +60,24 @@ class ArcaneClient:
 def desired_env_settings(defaults: dict, cfg: dict) -> dict:
     excluded = cfg.get("autoUpdateExcludedContainers", [])
     excluded_str = ",".join(excluded) if isinstance(excluded, list) else str(excluded)
-    return {
+    result = {
         "autoUpdate": str(cfg.get("autoUpdate", "false")).lower(),
         "autoUpdateMode": str(cfg.get("autoUpdateMode", defaults.get("autoUpdateMode", "exclude"))),
         "autoUpdateInterval": str(cfg.get("autoUpdateInterval", "30 4 * * *")),
         "autoUpdateDelay": str(cfg.get("autoUpdateDelay", defaults.get("autoUpdateDelay", "24"))),
         "autoUpdateExcludedContainers": excluded_str,
     }
+    for key in PRUNE_KEYS:
+        val = cfg.get(key, defaults.get(key, ""))
+        if key == "scheduledPruneEnabled":
+            result[key] = str(val).lower()
+        else:
+            result[key] = str(val)
+    return result
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Apply/verify Arcane Auto-Update policy")
+    parser = argparse.ArgumentParser(description="Apply/verify Arcane Auto-Update & Prune policy")
     parser.add_argument("--policy", default=str(pathlib.Path(__file__).with_name("policy.json")))
     parser.add_argument("--arcane-url", default="http://127.0.0.1:3552/api")
     parser.add_argument("--arcane-env", default="/etc/homelab-ops/arcane.env")
@@ -94,7 +116,10 @@ def main() -> int:
         desired = desired_env_settings(defaults, cfg)
         au = desired["autoUpdate"]
         iv = desired["autoUpdateInterval"]
-        dl = desired["autoUpdateDelay"]
+        pr = desired["scheduledPruneEnabled"]
+        piv = desired["scheduledPruneInterval"]
+        pimg = desired["pruneImageMode"]
+        pvol = desired["pruneVolumeMode"]
         nex = len(cfg.get("autoUpdateExcludedContainers", []))
 
         _, current_resp = client.request("GET", f"/agents/{eid}/settings")
@@ -110,12 +135,12 @@ def main() -> int:
                 drift.append(f"{name}: verify mismatch after PATCH: {post_diff}")
                 print(f"[FAIL] {name}: mismatch after PATCH: {post_diff}")
             else:
-                print(f"[APPLIED] {name}: updated {sorted(diff.keys())} -> autoUpdate={au} interval={iv} delay={dl}h excluded={nex}")
+                print(f"[APPLIED] {name}: updated {len(diff)} keys -> autoUpdate={au} ({iv}) excl={nex} | prune={pr} ({piv}, img={pimg}, vol={pvol})")
         elif diff and args.check:
             drift.append(f"{name}: drift {diff}")
             print(f"[DRIFT] {name}: {diff}")
         else:
-            print(f"[OK] {name}: autoUpdate={au} interval={iv} delay={dl}h excluded={nex}")
+            print(f"[OK] {name}: autoUpdate={au} ({iv}) excl={nex} | prune={pr} ({piv}, img={pimg}, vol={pvol})")
 
     notif = policy.get("notifications")
     if notif:

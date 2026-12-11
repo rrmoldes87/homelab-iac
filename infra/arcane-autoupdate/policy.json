@@ -1,8 +1,18 @@
 {
-  "description": "Declarative Arcane Auto-Update policy (exclude mode, post-PBS 03:00 window, 24h safety delay, critical/DB/custom-image exclusions)",
+  "description": "Declarative Arcane Auto-Update & Scheduled Prune policy (exclude mode, post-PBS 03:00 window, 24h update delay, safe daily prune 05:10-05:21 CET, ntfy notifications)",
   "defaults": {
     "autoUpdateMode": "exclude",
-    "autoUpdateDelay": "24"
+    "autoUpdateDelay": "24",
+    "scheduledPruneEnabled": "true",
+    "pruneContainerMode": "olderThan",
+    "pruneContainerUntil": "72h",
+    "pruneImageMode": "all",
+    "pruneImageUntil": "",
+    "pruneVolumeMode": "anonymous",
+    "pruneNetworkMode": "unused",
+    "pruneNetworkUntil": "",
+    "pruneBuildCacheMode": "all",
+    "pruneBuildCacheUntil": ""
   },
   "notifications": {
     "provider": "ntfy",
@@ -35,6 +45,7 @@
     "homelab-ops": {
       "autoUpdate": "true",
       "autoUpdateInterval": "30 4 * * *",
+      "scheduledPruneInterval": "10 5 * * *",
       "autoUpdateExcludedContainers": [
         "ops-arcane"
       ]
@@ -42,6 +53,7 @@
     "homelab-apps": {
       "autoUpdate": "true",
       "autoUpdateInterval": "32 4 * * *",
+      "scheduledPruneInterval": "11 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent"
       ]
@@ -49,6 +61,7 @@
     "paperless": {
       "autoUpdate": "true",
       "autoUpdateInterval": "34 4 * * *",
+      "scheduledPruneInterval": "12 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "paperless_db",
@@ -58,6 +71,7 @@
     "jellyfin-igpu": {
       "autoUpdate": "true",
       "autoUpdateInterval": "36 4 * * *",
+      "scheduledPruneInterval": "13 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent"
       ]
@@ -65,6 +79,7 @@
     "compose-core": {
       "autoUpdate": "true",
       "autoUpdateInterval": "38 4 * * *",
+      "scheduledPruneInterval": "14 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "homelab-defectdojo-db-1",
@@ -84,6 +99,9 @@
     "ai-llm-hub": {
       "autoUpdate": "true",
       "autoUpdateInterval": "40 4 * * *",
+      "scheduledPruneInterval": "15 5 * * *",
+      "pruneImageMode": "olderThan",
+      "pruneImageUntil": "72h",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "ai-llama-swap"
@@ -92,6 +110,9 @@
     "ai-batch-saturno": {
       "autoUpdate": "true",
       "autoUpdateInterval": "41 4 * * *",
+      "scheduledPruneInterval": "16 5 * * *",
+      "pruneImageMode": "olderThan",
+      "pruneImageUntil": "72h",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "ai-llama-swap-saturno",
@@ -102,6 +123,9 @@
     "ai-voice-rag": {
       "autoUpdate": "true",
       "autoUpdateInterval": "42 4 * * *",
+      "scheduledPruneInterval": "17 5 * * *",
+      "pruneImageMode": "olderThan",
+      "pruneImageUntil": "72h",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "ai-rpc-worker-jupiter",
@@ -111,6 +135,7 @@
     "traefik-standalone": {
       "autoUpdate": "false",
       "autoUpdateInterval": "45 4 * * *",
+      "scheduledPruneInterval": "18 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "traefik-traefik-1",
@@ -121,6 +146,7 @@
     "traefik-backup": {
       "autoUpdate": "false",
       "autoUpdateInterval": "45 4 * * *",
+      "scheduledPruneInterval": "19 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "traefik-backup"
@@ -129,6 +155,7 @@
     "authentik-standalone": {
       "autoUpdate": "false",
       "autoUpdateInterval": "45 4 * * *",
+      "scheduledPruneInterval": "20 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "authentik-rehearsal-db-1",
@@ -140,6 +167,7 @@
     "immich-standalone": {
       "autoUpdate": "false",
       "autoUpdateInterval": "45 4 * * *",
+      "scheduledPruneInterval": "21 5 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "immich-rehearsal-db-1",
