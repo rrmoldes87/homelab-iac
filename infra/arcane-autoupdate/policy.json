@@ -100,8 +100,10 @@
       "autoUpdate": "true",
       "autoUpdateInterval": "40 4 * * *",
       "scheduledPruneInterval": "15 5 * * *",
-      "pruneImageMode": "olderThan",
-      "pruneImageUntil": "72h",
+      "pruneImageMode": "dangling",
+      "pruneImageUntil": "",
+      "pruneBuildCacheMode": "olderThan",
+      "pruneBuildCacheUntil": "168h",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "ai-llama-swap"
@@ -111,8 +113,10 @@
       "autoUpdate": "true",
       "autoUpdateInterval": "41 4 * * *",
       "scheduledPruneInterval": "16 5 * * *",
-      "pruneImageMode": "olderThan",
-      "pruneImageUntil": "72h",
+      "pruneImageMode": "dangling",
+      "pruneImageUntil": "",
+      "pruneBuildCacheMode": "olderThan",
+      "pruneBuildCacheUntil": "168h",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "ai-llama-swap-saturno",
@@ -124,8 +128,10 @@
       "autoUpdate": "true",
       "autoUpdateInterval": "42 4 * * *",
       "scheduledPruneInterval": "17 5 * * *",
-      "pruneImageMode": "olderThan",
-      "pruneImageUntil": "72h",
+      "pruneImageMode": "dangling",
+      "pruneImageUntil": "",
+      "pruneBuildCacheMode": "olderThan",
+      "pruneBuildCacheUntil": "168h",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "ai-rpc-worker-jupiter",

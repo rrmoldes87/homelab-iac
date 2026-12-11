@@ -22,6 +22,18 @@ PRUNE_KEYS = (
     "pruneBuildCacheUntil",
 )
 
+NOTIF_COMPARE_KEYS = (
+    "host",
+    "port",
+    "topic",
+    "title",
+    "priority",
+    "tags",
+    "disableTls",
+    "disableTlsVerification",
+    "events",
+)
+
 
 def load_env_file(path: str) -> dict:
     data = {}
@@ -69,11 +81,21 @@ def desired_env_settings(defaults: dict, cfg: dict) -> dict:
     }
     for key in PRUNE_KEYS:
         val = cfg.get(key, defaults.get(key, ""))
-        if key == "scheduledPruneEnabled":
-            result[key] = str(val).lower()
-        else:
-            result[key] = str(val)
+        result[key] = str(val).lower() if key == "scheduledPruneEnabled" else str(val)
     return result
+
+
+def compute_notif_diff(existing: dict, desired_enabled: bool, desired_cfg: dict) -> dict:
+    if not existing:
+        return {"provider": (None, "missing")}
+    diff = {}
+    if bool(existing.get("enabled")) != desired_enabled:
+        diff["enabled"] = (existing.get("enabled"), desired_enabled)
+    ecfg = existing.get("config") or {}
+    for k in NOTIF_COMPARE_KEYS:
+        if k in desired_cfg and ecfg.get(k) != desired_cfg.get(k):
+            diff[k] = (ecfg.get(k), desired_cfg.get(k))
+    return diff
 
 
 def main() -> int:
@@ -145,49 +167,51 @@ def main() -> int:
     notif = policy.get("notifications")
     if notif:
         provider = notif["provider"]
+        desired_enabled = bool(notif.get("enabled", True))
         ncfg = dict(notif["config"])
         env_file = ncfg.pop("passwordEnvFile", None)
         env_var = ncfg.pop("passwordEnvVar", None)
-        if env_file and env_var:
-            sec_env = load_env_file(env_file)
-            token = sec_env.get(env_var, "")
-            if not token:
-                print(f"ERROR: {env_var} missing in {env_file}", file=sys.stderr)
-                return 1
-            ncfg["password"] = token
         _, cur_notifs = client.request("GET", "/notifications/settings")
         existing = next((n for n in (cur_notifs if isinstance(cur_notifs, list) else []) if n.get("provider") == provider), None)
-        if not args.check:
-            payload = {"provider": provider, "enabled": bool(notif.get("enabled", True)), "config": ncfg}
+        ndiff = compute_notif_diff(existing, desired_enabled, ncfg)
+
+        if ndiff and not args.check:
+            if env_file and env_var:
+                sec_env = load_env_file(env_file)
+                token = sec_env.get(env_var, "")
+                if not token:
+                    print(f"ERROR: {env_var} missing in {env_file}", file=sys.stderr)
+                    return 1
+                ncfg["password"] = token
+            payload = {"provider": provider, "enabled": desired_enabled, "config": ncfg}
             client.request("POST", "/notifications/settings", payload)
             _, after_notifs = client.request("GET", "/notifications/settings")
             after = next((n for n in (after_notifs if isinstance(after_notifs, list) else []) if n.get("provider") == provider), None)
-            if not after or not after.get("enabled"):
-                drift.append(f"notification/{provider}: not enabled after POST")
-                print(f"[FAIL] notification/{provider}: not enabled after POST")
+            post_ndiff = compute_notif_diff(after, desired_enabled, ncfg)
+            if post_ndiff:
+                drift.append(f"notification/{provider}: mismatch after POST: {post_ndiff}")
+                print(f"[FAIL] notification/{provider}: mismatch after POST: {post_ndiff}")
             else:
                 acfg = after.get("config", {})
-                en = after.get("enabled")
                 host = acfg.get("host")
                 port = acfg.get("port")
                 topic = acfg.get("topic")
                 events = acfg.get("events")
-                print(f"[APPLIED] notification/{provider}: enabled={en} host={host}:{port} topic={topic} events={events}")
-            if args.test_ntfy:
-                _, tresp = client.request("POST", f"/notifications/settings/{provider}?action=test&type=simple", {})
-                print(f"[TEST] notification/{provider}: {tresp}")
+                print(f"[APPLIED] notification/{provider}: enabled={desired_enabled} host={host}:{port} topic={topic} events={events}")
+        elif ndiff and args.check:
+            drift.append(f"notification/{provider}: drift {ndiff}")
+            print(f"[DRIFT] notification/{provider}: {ndiff}")
         else:
-            if not existing or not existing.get("enabled"):
-                drift.append(f"notification/{provider}: missing or disabled")
-                print(f"[DRIFT] notification/{provider}: missing or disabled")
-            else:
-                ecfg = existing.get("config", {})
-                en = existing.get("enabled")
-                host = ecfg.get("host")
-                port = ecfg.get("port")
-                topic = ecfg.get("topic")
-                events = ecfg.get("events")
-                print(f"[OK] notification/{provider}: enabled={en} host={host}:{port} topic={topic} events={events}")
+            ecfg = (existing or {}).get("config", {})
+            host = ecfg.get("host")
+            port = ecfg.get("port")
+            topic = ecfg.get("topic")
+            events = ecfg.get("events")
+            print(f"[OK] notification/{provider}: enabled={desired_enabled} host={host}:{port} topic={topic} events={events}")
+
+        if args.test_ntfy and not args.check:
+            _, tresp = client.request("POST", f"/notifications/settings/{provider}?action=test&type=simple", {})
+            print(f"[TEST] notification/{provider}: {tresp}")
 
     if drift:
         print(f"SUMMARY: FAILED ({len(drift)} issues)")
