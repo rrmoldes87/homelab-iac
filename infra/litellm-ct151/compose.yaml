@@ -33,6 +33,15 @@ services:
       - TZ=Europe/Madrid
       - STORE_MODEL_IN_DB=True
       - LITELLM_LOG=INFO
+      - PROXY_BASE_URL=https://ai-proxy.<TU_DOMINIO>
+      - GENERIC_AUTHORIZATION_ENDPOINT=https://auth.<TU_DOMINIO>/application/o/authorize/
+      - GENERIC_TOKEN_ENDPOINT=https://auth.<TU_DOMINIO>/application/o/token/
+      - GENERIC_USERINFO_ENDPOINT=https://auth.<TU_DOMINIO>/application/o/userinfo/
+      - GENERIC_SCOPE=openid email profile
+      - GENERIC_USER_ID_ATTRIBUTE=preferred_username
+      - GENERIC_USER_EMAIL_ATTRIBUTE=email
+      - GENERIC_USER_DISPLAY_NAME_ATTRIBUTE=name
+      - PROXY_ADMIN_ID=<TU_USUARIO>
     volumes:
       - /opt/litellm/config.yaml:/app/config.yaml:ro
     command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "1"]
