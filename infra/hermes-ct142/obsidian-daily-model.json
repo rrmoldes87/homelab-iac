@@ -1,9 +1,9 @@
 {
   "job_id": "5c08ab0e41e9",
   "name": "obsidian_daily_review",
-  "model": "gemini-3.6-flash",
-  "provider": "gemini",
-  "apply_command": "hermes cron edit 5c08ab0e41e9 --model gemini-3.6-flash --provider gemini",
+  "model": "minimaxai/minimax-m3.1-flash",
+  "provider": "nvidia",
+  "apply_command": "hermes cron edit 5c08ab0e41e9 --model minimaxai/minimax-m3.1-flash --provider nvidia",
   "verify_command": "hermes cron run 5c08ab0e41e9",
   "preserve": [
     "prompt",
@@ -15,6 +15,6 @@
   "verification": {
     "date": "2026-12-11",
     "status": "configured_after_codex_retirement",
-    "note": "Migrated from retired openai-codex/gpt-6.1-sol to gemini/gemini-3.6-flash"
+    "note": "Migrated to NVIDIA NIM minimaxai/minimax-m3.1-flash (1M ctx, tool calling verified)"
   }
 }
