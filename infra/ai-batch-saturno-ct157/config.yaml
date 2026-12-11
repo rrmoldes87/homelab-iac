@@ -20,7 +20,7 @@ models:
     cmd: >
       /usr/local/bin/llama-server
       -m /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
-      -ngl 0 -c 8192 -t 4 --parallel 1
+      -ngl 0 -c 16384 -t 4 --parallel 1
       --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0
       --metrics --host 127.0.0.1 --port ${PORT} --no-ui
     ttl: 300

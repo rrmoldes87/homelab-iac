@@ -26,7 +26,10 @@
       "passwordEnvVar": "DIUN_NOTIF_NTFY_TOKEN",
       "title": "Arcane Auto-Update",
       "priority": "default",
-      "tags": ["whale", "package"],
+      "tags": [
+        "whale",
+        "package"
+      ],
       "icon": "",
       "cache": true,
       "firebase": true,
@@ -47,7 +50,8 @@
       "autoUpdateInterval": "30 4 * * *",
       "scheduledPruneInterval": "10 5 * * *",
       "autoUpdateExcludedContainers": [
-        "ops-arcane"
+        "ops-arcane",
+        "ops-litellm-db"
       ]
     },
     "homelab-apps": {
