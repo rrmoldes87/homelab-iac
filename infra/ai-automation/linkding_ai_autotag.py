@@ -12,6 +12,7 @@ LINKDING_URL = os.environ.get("LINKDING_URL", "http://192.168.1.92:18140").rstri
 LINKDING_TOKEN = os.environ.get("LINKDING_TOKEN", "")
 LLM_URL = os.environ.get("LLM_URL", "http://192.168.1.91:8080/v1/chat/completions")
 LLM_MODEL = os.environ.get("LLM_MODEL", "qwen3-4b")
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "local-homelab")
 MAX_BOOKMARKS = int(os.environ.get("MAX_BOOKMARKS", "15"))
 
 
@@ -49,7 +50,7 @@ def classify_bookmark(bm: dict) -> tuple[list[str], str]:
     req = urllib.request.Request(
         LLM_URL,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Authorization": "Bearer local-homelab"},
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {LLM_API_KEY}"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=120) as r:

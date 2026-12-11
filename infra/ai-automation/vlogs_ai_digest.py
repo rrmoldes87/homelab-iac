@@ -13,6 +13,7 @@ import urllib.request
 VLOGS_URL = os.environ.get("VLOGS_URL", "http://127.0.0.1:9428/select/logsql/query")
 LLM_URL = os.environ.get("LLM_URL", "http://192.168.1.91:8080/v1/chat/completions")
 LLM_MODEL = os.environ.get("LLM_MODEL", "qwen3-4b")
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "local-homelab")
 NTFY_URL = os.environ.get("NTFY_URL", "http://192.168.1.92:18080/homelab-alerts")
 WINDOW = os.environ.get("VLOGS_WINDOW", "24h")
 MAX_ROWS = int(os.environ.get("VLOGS_MAX_ROWS", "600"))
@@ -82,7 +83,7 @@ def summarize_with_llm(ranked: list[tuple[int, str, str]]) -> str:
     req = urllib.request.Request(
         LLM_URL,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Authorization": "Bearer local-homelab"},
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {LLM_API_KEY}"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=180) as r:
