@@ -1,8 +1,8 @@
 {
   "services": {
     "web": {
-      "image": "lscr.io/linuxserver/bazarr@sha256:e0c5d45965242830c5eeddaafe9ae2b5e8ca3f6c01ecda9ee9364f550921dc50",
-      "pull_policy": "never",
+      "image": "lscr.io/linuxserver/bazarr:latest",
+      "pull_policy": "missing",
       "restart": "no",
       "environment": {
         "PUID": "1000",

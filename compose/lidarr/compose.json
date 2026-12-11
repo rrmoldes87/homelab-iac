@@ -1,8 +1,8 @@
 {
   "services": {
     "web": {
-      "image": "lscr.io/linuxserver/lidarr@sha256:9fddcf5c613361edfce390d4e6b7c364282e71e90a40ce7793077fed788f6e63",
-      "pull_policy": "never",
+      "image": "lscr.io/linuxserver/lidarr:latest",
+      "pull_policy": "missing",
       "restart": "no",
       "environment": {
         "PUID": "1000",

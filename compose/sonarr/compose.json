@@ -1,8 +1,8 @@
 {
   "services": {
     "web": {
-      "image": "lscr.io/linuxserver/sonarr@sha256:48e36b608b461273b9dae857725cd0561a127f2c694b687318f6d0c5ce63e5c9",
-      "pull_policy": "never",
+      "image": "lscr.io/linuxserver/sonarr:latest",
+      "pull_policy": "missing",
       "restart": "no",
       "environment": {
         "PUID": "1000",

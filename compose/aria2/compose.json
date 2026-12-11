@@ -1,8 +1,8 @@
 {
   "services": {
     "ariang": {
-      "image": "docker.io/p3terx/ariang@sha256:f11380189f095eff6d799af48302c84ce39ab83ead3af845c21c366fc87a0c2d",
-      "pull_policy": "never",
+      "image": "docker.io/p3terx/ariang:latest",
+      "pull_policy": "missing",
       "restart": "no",
       "mem_limit": "128m",
       "cpus": 0.2,
@@ -19,8 +19,8 @@
       ]
     },
     "aria2": {
-      "image": "docker.io/p3terx/aria2-pro@sha256:086d1a37c586edb07ec0fb956bf9edd89d1d38d138ad5309ff96d510c8c9a011",
-      "pull_policy": "never",
+      "image": "docker.io/p3terx/aria2-pro:latest",
+      "pull_policy": "missing",
       "restart": "no",
       "mem_limit": "512m",
       "cpus": 0.5,
@@ -49,7 +49,7 @@
       ]
     },
     "rpc-proxy": {
-      "image": "docker.io/library/python@sha256:1e1f6334529d1fb26a2ef619d7cffb30a7c7d7cc1cc7338ebee283a58d1aeaca",
+      "image": "python@sha256:1e1f6334529d1fb26a2ef619d7cffb30a7c7d7cc1cc7338ebee283a58d1aeaca",
       "pull_policy": "never",
       "restart": "no",
       "mem_limit": "128m",

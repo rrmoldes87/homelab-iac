@@ -1,0 +1,97 @@
+{
+  "name": "homelab-reader",
+  "services": {
+    "changedetection": {
+      "image": "ghcr.io/dgtlmoon/changedetection.io:latest",
+      "restart": "unless-stopped",
+      "ports": [
+        "127.0.0.1:18141:5000",
+        "192.168.1.92:18141:5000"
+      ],
+      "env_file": [
+        "/etc/homelab-reader/changedetection.env"
+      ],
+      "environment": {
+        "BASE_URL": "https://changedetection.lan.<TU_DOMINIO>",
+        "USE_X_SETTINGS": "1",
+        "FETCH_WORKERS": "1",
+        "LOGGER_LEVEL": "WARNING"
+      },
+      "volumes": [
+        "/var/lib/homelab-changedetection/data:/datastore"
+      ],
+      "mem_limit": "512m",
+      "cpus": 0.5,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/',timeout=5)"
+        ],
+        "interval": "30s",
+        "timeout": "8s",
+        "retries": 3,
+        "start_period": "90s"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      }
+    },
+    "freshrss": {
+      "image": "freshrss/freshrss:latest",
+      "restart": "unless-stopped",
+      "ports": [
+        "127.0.0.1:18142:80",
+        "192.168.1.92:18142:80"
+      ],
+      "env_file": [
+        "/etc/homelab-reader/freshrss.env"
+      ],
+      "environment": {
+        "TZ": "Europe/Madrid",
+        "CRON_MIN": "17,47"
+      },
+      "volumes": [
+        "/var/lib/homelab-freshrss/data:/var/www/FreshRSS/data",
+        "/var/lib/homelab-freshrss/extensions:/var/www/FreshRSS/extensions"
+      ],
+      "mem_limit": "384m",
+      "cpus": 0.5,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "php",
+          "-r",
+          "if(file_get_contents('http://127.0.0.1/')===false)exit(1);"
+        ],
+        "interval": "30s",
+        "timeout": "8s",
+        "retries": 3,
+        "start_period": "90s"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "5m",
+          "max-file": "2"
+        }
+      }
+    }
+  },
+  "networks": {
+    "default": {
+      "ipam": {
+        "config": [
+          {
+            "subnet": "10.253.105.0/24"
+          }
+        ]
+      }
+    }
+  }
+}

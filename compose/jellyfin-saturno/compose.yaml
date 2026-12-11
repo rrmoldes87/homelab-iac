@@ -1,6 +1,6 @@
 services:
   jellyfin:
-    image: lscr.io/linuxserver/jellyfin@sha256:b10044530553b2506f06279bf0b5223f9534f434f87a277da4b8fa8ac386cb58
+    image: lscr.io/linuxserver/jellyfin:latest
     container_name: jellyfin-igpu
     restart: unless-stopped
     environment:

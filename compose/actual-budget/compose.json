@@ -1,8 +1,8 @@
 {
   "services": {
     "web": {
-      "image": "docker.io/actualbudget/actual-server@sha256:06cf186569cf58d93e12659ff1a517b65b5b0ebee7050a3991d4bd8a1d398da6",
-      "pull_policy": "never",
+      "image": "docker.io/actualbudget/actual-server:latest",
+      "pull_policy": "missing",
       "restart": "no",
       "mem_limit": "384m",
       "cpus": 0.5,
