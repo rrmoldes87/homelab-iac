@@ -1,0 +1,15 @@
+[Unit]
+Description=Homelab AI Execution Telemetry Exporter (llama-swap -> Prometheus & VictoriaLogs)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/homelab-ops/aiops/homelab_ai_telemetry.py
+Restart=always
+RestartSec=5
+MemoryMax=128M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

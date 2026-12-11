@@ -1,418 +1,245 @@
 {
   "uid": "homelab-ai-cluster-v1",
-  "title": "Homelab IA Local - Cluster Distribuido (Urano / Jupiter / Saturno)",
-  "tags": [
-    "homelab",
-    "ia",
-    "llm",
-    "vulkan",
-    "wyoming"
-  ],
+  "title": "Homelab IA Local - Ejecuciones y Cluster (Urano / Jupiter / Saturno)",
+  "tags": ["homelab", "ia", "llm", "vulkan", "wyoming", "ejecuciones"],
   "timezone": "Europe/Madrid",
   "schemaVersion": 39,
-  "version": 1,
-  "refresh": "30s",
-  "time": {
-    "from": "now-6h",
-    "to": "now"
-  },
+  "version": 2,
+  "refresh": "15s",
+  "time": { "from": "now-24h", "to": "now" },
   "panels": [
     {
       "id": 1,
       "type": "stat",
-      "title": "CT 155 Urano LLM Hub",
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "up{job=\"ai-llm-hub-ct155\"}",
-          "refId": "A"
-        }
-      ],
+      "title": "Urano CT155",
+      "gridPos": { "h": 3, "w": 3, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "up{job=\"ai-llm-hub-ct155\"}", "refId": "A" }],
       "fieldConfig": {
         "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "red"
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "green"
-                }
-              }
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
+          "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
         }
       },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      }
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value" }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "CT 156 Jupiter Embeddings",
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "up{job=\"ai-voice-rag-ct156\",instance=\"192.168.1.90:8081\"}",
-          "refId": "A"
-        }
-      ],
+      "title": "Saturno CT157",
+      "gridPos": { "h": 3, "w": 3, "x": 3, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "up{job=\"ai-batch-saturno-ct157\"}", "refId": "A" }],
       "fieldConfig": {
         "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "red"
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "green"
-                }
-              }
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
+          "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
         }
       },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      }
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value" }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "CT 156 Jupiter Reranker",
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 0
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "up{job=\"ai-voice-rag-ct156\",instance=\"192.168.1.90:8082\"}",
-          "refId": "A"
-        }
-      ],
+      "title": "Jupiter RAG CT156",
+      "gridPos": { "h": 3, "w": 3, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "min(up{job=\"ai-voice-rag-ct156\"})", "refId": "A" }],
       "fieldConfig": {
         "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "red"
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "green"
-                }
-              }
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
+          "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
         }
       },
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
-      }
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value" }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "CT 157 Saturno Batch LLM",
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 0
+      "title": "Modelos Cargados",
+      "gridPos": { "h": 3, "w": 3, "x": 9, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "sum(homelab_ai_model_loaded) or vector(0)", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }, { "color": "green", "value": 1 }] }
+        }
       },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Ejecuciones Totales",
+      "gridPos": { "h": 3, "w": 3, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "sum(homelab_ai_executions_total) or vector(0)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] } } },
+      "options": { "colorMode": "value", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Tokens Procesados (In+Out)",
+      "gridPos": { "h": 3, "w": 3, "x": 15, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "(sum(homelab_ai_input_tokens_total) + sum(homelab_ai_output_tokens_total)) or vector(0)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } } },
+      "options": { "colorMode": "value", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Velocidad p50 Urano",
+      "gridPos": { "h": 3, "w": 3, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "homelab_ai_gen_tps_p50{node=\"urano-ct155\"} or vector(0)", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": " tok/s",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "orange", "value": null }, { "color": "green", "value": 10 }] }
+        }
       },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Errores HTTP (>=400)",
+      "gridPos": { "h": 3, "w": 3, "x": 21, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "sum(homelab_ai_executions_total{status=~\"4..|5..\"}) or vector(0)", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        }
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Estado en Vivo de Modelos Locales (Urano & Saturno)",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 3 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "homelab_ai_model_loaded", "legendFormat": "{{node}} / {{model}}", "instant": true, "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "IDLE", "color": "semi-dark-blue" }, "1": { "text": "LOADED", "color": "green" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "semi-dark-blue", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value_and_name", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 15,
+      "type": "bargauge",
+      "title": "Ejecuciones por Modelo y Cliente",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 3 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [{ "expr": "sum by (model, client) (homelab_ai_executions_total)", "legendFormat": "{{model}} ({{client}})", "instant": true, "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }, { "color": "purple", "value": 10 }, { "color": "green", "value": 50 }] }
+        }
+      },
+      "options": { "displayMode": "gradient", "orientation": "horizontal", "showUnfilled": true, "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Velocidad por Modelo (Generación y Prefill tok/s)",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [
+        { "expr": "homelab_ai_last_gen_tps", "legendFormat": "{{model}} gen ({{node}})", "refId": "A" },
+        { "expr": "homelab_ai_last_prompt_tps", "legendFormat": "{{model}} prefill ({{node}})", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "unit": " tok/s", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 12, "showPoints": "auto" } } },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] } }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Latencia por Modelo (ms)",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
+      "targets": [
+        { "expr": "homelab_ai_last_duration_ms", "legendFormat": "{{model}} ({{node}})", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 12, "showPoints": "auto" } } },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] } }
+    },
+    {
+      "id": 18,
+      "type": "logs",
+      "title": "Historial de Todas las Ejecuciones IA (Modelo, Cliente, Tokens, tok/s, Latencia)",
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 16 },
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
       "targets": [
         {
-          "expr": "up{job=\"ai-batch-saturno-ct157\"}",
+          "expr": "app:\"ai-execution\"",
+          "queryType": "instant",
           "refId": "A"
         }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "red"
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "green"
-                }
-              }
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        }
-      },
       "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value"
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
       }
     },
     {
       "id": 5,
       "type": "timeseries",
       "title": "Memoria Usada Hubs LLM (Urano CT155 / Saturno CT157)",
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
-      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 27 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
       "targets": [
-        {
-          "expr": "llamaswap_memory_used_bytes{job=\"ai-llm-hub-ct155\"}",
-          "legendFormat": "Urano CT155 RAM usada",
-          "refId": "A"
-        },
-        {
-          "expr": "llamaswap_memory_used_bytes{job=\"ai-batch-saturno-ct157\"}",
-          "legendFormat": "Saturno CT157 RAM usada",
-          "refId": "B"
-        }
+        { "expr": "llamaswap_memory_used_bytes{job=\"ai-llm-hub-ct155\"}", "legendFormat": "Urano CT155", "refId": "A" },
+        { "expr": "llamaswap_memory_used_bytes{job=\"ai-batch-saturno-ct157\"}", "legendFormat": "Saturno CT157", "refId": "B" }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "custom": {
-            "fillOpacity": 15
-          }
-        }
-      }
+      "fieldConfig": { "defaults": { "unit": "bytes", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15 } } }
     },
     {
       "id": 6,
       "type": "timeseries",
-      "title": "CPU Media Hubs LLM (%)",
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
-      },
+      "title": "CPU Media Hubs LLM (%) y Embeddings CT156 (tok/s)",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 27 },
+      "datasource": { "type": "prometheus", "uid": "homelab-prometheus" },
       "targets": [
-        {
-          "expr": "avg(llamaswap_cpu_util_percent{job=\"ai-llm-hub-ct155\"})",
-          "legendFormat": "Urano CT155 CPU %",
-          "refId": "A"
-        },
-        {
-          "expr": "avg(llamaswap_cpu_util_percent{job=\"ai-batch-saturno-ct157\"})",
-          "legendFormat": "Saturno CT157 CPU %",
-          "refId": "B"
-        }
+        { "expr": "avg(llamaswap_cpu_util_percent{job=\"ai-llm-hub-ct155\"})", "legendFormat": "CPU Urano CT155 (%)", "refId": "A" },
+        { "expr": "avg(llamaswap_cpu_util_percent{job=\"ai-batch-saturno-ct157\"})", "legendFormat": "CPU Saturno CT157 (%)", "refId": "B" },
+        { "expr": "rate(llamacpp:prompt_tokens_total{job=\"ai-voice-rag-ct156\"}[5m])", "legendFormat": "Embeddings/Reranker CT156 (tok/s)", "refId": "C" }
       ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "max": 100,
-          "custom": {
-            "fillOpacity": 15
-          }
-        }
-      }
-    },
-    {
-      "id": 7,
-      "type": "timeseries",
-      "title": "Throughput Embeddings / Reranker (CT 156 Jupiter, tok/s)",
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 12
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "rate(llamacpp:prompt_tokens_total{job=\"ai-voice-rag-ct156\"}[5m])",
-          "legendFormat": "{{instance}} tok/s (5m)",
-          "refId": "A"
-        },
-        {
-          "expr": "llamacpp:prompt_tokens_seconds{job=\"ai-voice-rag-ct156\"}",
-          "legendFormat": "{{instance}} speed gauge",
-          "refId": "B"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "fillOpacity": 12
-          }
-        }
-      }
-    },
-    {
-      "id": 8,
-      "type": "timeseries",
-      "title": "Peticiones Activas y Diferidas (CT 156 Jupiter)",
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 12
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "homelab-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "llamacpp:requests_processing{job=\"ai-voice-rag-ct156\"}",
-          "legendFormat": "Processing {{instance}}",
-          "refId": "A"
-        },
-        {
-          "expr": "llamacpp:requests_deferred{job=\"ai-voice-rag-ct156\"}",
-          "legendFormat": "Deferred {{instance}}",
-          "refId": "B"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0
-        }
-      }
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 12 } } }
     },
     {
       "id": 9,
       "type": "logs",
-      "title": "Logs Recientes IA (VictoriaLogs)",
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 20
-      },
-      "datasource": {
-        "type": "victoriametrics-logs-datasource",
-        "uid": "victorialogs"
-      },
+      "title": "Logs de Apps y Jobs IA (Paperless-AI, Immich ML, AIOps, Linkding)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 34 },
+      "datasource": { "type": "victoriametrics-logs-datasource", "uid": "victorialogs" },
       "targets": [
         {
-          "expr": "_time:6h (container_name:~\"ai-.*|ops-paperless-ai|immich-.*machine-learning\" OR _msg:\"aiops\" OR _msg:\"linkding\")",
+          "expr": "(container_name:~\"ops-paperless-ai|immich-.*machine-learning\" OR _msg:\"AIOPS_DIGEST\" OR _msg:\"LINKDING_AI\")",
+          "queryType": "instant",
           "refId": "A"
         }
       ],
       "options": {
         "showTime": true,
-        "sortOrder": "Descending",
-        "wrapLogMessage": true
+        "showLabels": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending"
       }
     }
   ]

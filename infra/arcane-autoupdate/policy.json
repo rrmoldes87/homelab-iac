@@ -50,8 +50,7 @@
       "autoUpdateInterval": "30 4 * * *",
       "scheduledPruneInterval": "10 5 * * *",
       "autoUpdateExcludedContainers": [
-        "ops-arcane",
-        "ops-litellm-db"
+        "ops-arcane"
       ]
     },
     "homelab-apps": {

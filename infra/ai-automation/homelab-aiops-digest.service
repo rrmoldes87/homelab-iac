@@ -4,7 +4,6 @@ After=network-online.target docker.service
 Wants=network-online.target
 
 [Service]
-EnvironmentFile=-/etc/homelab-ops/aiops-llm.env
 Type=oneshot
 EnvironmentFile=-/etc/homelab-hc/homelab-aiops-digest.env
 EnvironmentFile=-/etc/homelab-ops/aiops.env
