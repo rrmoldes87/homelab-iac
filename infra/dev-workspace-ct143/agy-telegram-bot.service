@@ -8,11 +8,13 @@ Type=simple
 User=<TU_USUARIO>
 Group=<TU_USUARIO>
 WorkingDirectory=/home/<TU_USUARIO>
+Environment=PYTHONUNBUFFERED=1
 EnvironmentFile=/etc/agy-telegram-bot.env
 ExecStart=/usr/bin/python3 /opt/agy-telegram-bot/bot.py
 Restart=on-failure
 RestartSec=5
 RestartPreventExitStatus=78
+TimeoutStopSec=25
 NoNewPrivileges=yes
 PrivateTmp=yes
 UMask=0077

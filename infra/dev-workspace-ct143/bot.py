@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Telegram long-polling bridge for Antigravity CLI (`agy`) on CT 143.
 
-Pure Python 3 stdlib (no external packages). Strictly enforces a Telegram user/chat
-allowlist, passes prompts via stdin (immune to CLI flag injection and ps exposure),
-serializes turns per chat without race windows, persists per-chat conversation IDs,
-and exits with EX_CONFIG (78) if unconfigured.
+Pure Python 3 stdlib (no external packages). Enforces a strict private-chat
+Telegram user allowlist, passes prompts via stdin (immune to CLI flag injection
+and cmdline exposure), sanitizes secrets from all subprocess environments and
+error messages, serializes turns per chat without TOCTOU races, handles signals
+without deadlocks, and exits with EX_CONFIG (78) if unconfigured.
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ from typing import Any
 EX_CONFIG = 78
 VALID_MODES = ("plan", "accept-edits", "auto")
 MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")
+CONV_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
+TIMEOUT_RE = re.compile(r"^(\d+)([smh])$")
 TELEGRAM_MAX_LEN = 4000
 
 logging.basicConfig(
@@ -38,6 +41,17 @@ def redact_secret(text: str, secret: str) -> str:
     if secret and secret in text:
         return text.replace(secret, "<REDACTED>")
     return text
+
+
+def parse_timeout_seconds(spec: str) -> int:
+    m = TIMEOUT_RE.fullmatch(spec.strip())
+    if not m:
+        raise ValueError(f"Invalid timeout format: {spec!r} (expected e.g. 300s, 5m, 1h)")
+    val = int(m.group(1))
+    if val <= 0:
+        raise ValueError(f"Timeout must be > 0: {spec!r}")
+    mult = {"s": 1, "m": 60, "h": 3600}[m.group(2)]
+    return val * mult
 
 
 def split_message(text: str, limit: int = TELEGRAM_MAX_LEN) -> list[str]:
@@ -65,7 +79,10 @@ def parse_allowed_ids(raw: str) -> set[int]:
         part = part.strip()
         if not part:
             continue
-        ids.add(int(part))
+        uid = int(part)
+        if uid <= 0:
+            raise ValueError(f"User ID must be positive: {uid}")
+        ids.add(uid)
     return ids
 
 
@@ -135,11 +152,16 @@ class StateStore:
     def get_chat(self, chat_id: int, default_mode: str, default_model: str) -> dict[str, str]:
         with self._lock:
             c = self.data["chats"].get(str(chat_id), {})
-            return {
-                "conversation_id": str(c.get("conversation_id", "")),
-                "mode": str(c.get("mode", default_mode) or default_mode),
-                "model": str(c.get("model", default_model)),
-            }
+            conv_id = str(c.get("conversation_id", ""))
+            if conv_id and not CONV_ID_RE.fullmatch(conv_id):
+                conv_id = ""
+            mode = str(c.get("mode", default_mode) or default_mode)
+            if mode not in VALID_MODES:
+                mode = default_mode
+            model = str(c.get("model", default_model))
+            if model and not MODEL_RE.fullmatch(model):
+                model = ""
+            return {"conversation_id": conv_id, "mode": mode, "model": model}
 
     def update_chat(self, chat_id: int, **kwargs: str) -> None:
         with self._lock:
@@ -154,7 +176,7 @@ class TelegramClient:
         self.token = token
         self.base = f"https://api.telegram.org/bot{token}"
 
-    def call(self, method: str, payload: dict[str, Any] | None = None, timeout: int = 45) -> dict[str, Any]:
+    def call(self, method: str, payload: dict[str, Any] | None = None, timeout: int = 25) -> dict[str, Any]:
         url = f"{self.base}/{method}"
         body = json.dumps(payload or {}).encode("utf-8")
         req = urllib.request.Request(
@@ -176,7 +198,8 @@ class TelegramClient:
         return data
 
     def send_text(self, chat_id: int, text: str) -> None:
-        for chunk in split_message(text):
+        clean = redact_secret(text, self.token)
+        for chunk in split_message(clean):
             self.call("sendMessage", {"chat_id": chat_id, "text": chunk})
 
     def send_typing(self, chat_id: int) -> None:
@@ -197,6 +220,7 @@ class AgyBridge:
         default_mode: str,
         default_model: str,
         print_timeout: str,
+        timeout_seconds: int,
     ) -> None:
         self.tg = tg
         self.store = store
@@ -206,18 +230,38 @@ class AgyBridge:
         self.default_mode = default_mode
         self.default_model = default_model
         self.print_timeout = print_timeout
+        self.timeout_seconds = timeout_seconds
 
         self._stop = threading.Event()
         self._proc_lock = threading.Lock()
         self._busy_chats: set[int] = set()
         self._active_procs: dict[int, subprocess.Popen[str]] = {}
         self._cancelled_chats: set[int] = set()
+        self._workers: list[threading.Thread] = []
 
-    def stop(self) -> None:
+    def _sanitized_env(self) -> dict[str, str]:
+        env = os.environ.copy()
+        env.pop("TELEGRAM_BOT_TOKEN", None)
+        return env
+
+    def _safe_send(self, chat_id: int, text: str) -> None:
+        try:
+            self.tg.send_text(chat_id, text)
+        except Exception as exc:
+            log.warning("Failed sending Telegram message to %s: %s", chat_id, exc)
+
+    def request_stop(self) -> None:
+        """Async-signal-safe stop request: sets event only, no locks or I/O."""
+        self._stop.set()
+
+    def shutdown(self) -> None:
         self._stop.set()
         with self._proc_lock:
             for chat_id in list(self._busy_chats):
                 self._kill_locked(chat_id)
+            workers = list(self._workers)
+        for w in workers:
+            w.join(timeout=5.0)
 
     def _kill_locked(self, chat_id: int) -> bool:
         if chat_id not in self._busy_chats:
@@ -240,23 +284,28 @@ class AgyBridge:
         return True
 
     def _is_authorized(self, msg: dict[str, Any]) -> bool:
-        user_id = msg.get("from", {}).get("id")
-        chat = msg.get("chat", {})
-        chat_id = chat.get("id")
-        chat_type = chat.get("type")
-        if chat_type != "private":
+        from_obj = msg.get("from") or {}
+        chat_obj = msg.get("chat") or {}
+        if not isinstance(from_obj, dict) or not isinstance(chat_obj, dict):
             return False
+        if from_obj.get("is_bot") is True:
+            return False
+        if chat_obj.get("type") != "private":
+            return False
+        user_id = from_obj.get("id")
+        chat_id = chat_obj.get("id")
         if not isinstance(user_id, int) or isinstance(user_id, bool):
             return False
         if not isinstance(chat_id, int) or isinstance(chat_id, bool):
             return False
-        return user_id in self.allowed_users and chat_id in self.allowed_users
+        return user_id == chat_id and user_id in self.allowed_users
 
     def _agy_version(self) -> str:
         try:
             out = subprocess.check_output(
                 [self.agy_bin, "--version"],
                 cwd=self.workdir,
+                env=self._sanitized_env(),
                 stderr=subprocess.STDOUT,
                 text=True,
                 timeout=10,
@@ -267,15 +316,15 @@ class AgyBridge:
 
     def handle_message(self, msg: dict[str, Any]) -> None:
         if not self._is_authorized(msg):
-            uid = msg.get("from", {}).get("id")
-            cid = msg.get("chat", {}).get("id")
+            uid = (msg.get("from") or {}).get("id")
+            cid = (msg.get("chat") or {}).get("id")
             log.warning("Ignored unauthorized message from user=%s chat=%s", uid, cid)
             return
 
         chat_id: int = msg["chat"]["id"]
         text = (msg.get("text") or "").strip()
         if not text:
-            self.tg.send_text(chat_id, "Solo se admiten mensajes de texto.")
+            self._safe_send(chat_id, "Solo se admiten mensajes de texto.")
             return
 
         if text.startswith("/"):
@@ -284,12 +333,14 @@ class AgyBridge:
 
         with self._proc_lock:
             if chat_id in self._busy_chats:
-                self.tg.send_text(chat_id, "⏳ Ya hay un turno de Antigravity en ejecución. Usa /cancel para detenerlo.")
+                self._safe_send(chat_id, "⏳ Ya hay un turno de Antigravity en ejecución. Usa /cancel para detenerlo.")
                 return
             self._busy_chats.add(chat_id)
             self._cancelled_chats.discard(chat_id)
+            t = threading.Thread(target=self._run_prompt, args=(chat_id, text), daemon=False)
+            self._workers = [w for w in self._workers if w.is_alive()]
+            self._workers.append(t)
 
-        t = threading.Thread(target=self._run_prompt, args=(chat_id, text), daemon=True)
         t.start()
 
     def _handle_command(self, chat_id: int, text: str) -> None:
@@ -299,7 +350,7 @@ class AgyBridge:
         st = self.store.get_chat(chat_id, self.default_mode, self.default_model)
 
         if cmd in ("/start", "/help"):
-            self.tg.send_text(
+            self._safe_send(
                 chat_id,
                 "Antigravity CLI Bridge (CT 143)\n\n"
                 "Envía cualquier texto para continuar la conversación actual.\n"
@@ -316,10 +367,10 @@ class AgyBridge:
         if cmd == "/new":
             with self._proc_lock:
                 if chat_id in self._busy_chats:
-                    self.tg.send_text(chat_id, "⏳ Hay un turno activo. Usa /cancel antes de /new.")
+                    self._safe_send(chat_id, "⏳ Hay un turno activo. Usa /cancel antes de /new.")
                     return
             self.store.update_chat(chat_id, conversation_id="")
-            self.tg.send_text(chat_id, "✅ Conversación reiniciada. El próximo mensaje abrirá un hilo nuevo.")
+            self._safe_send(chat_id, "✅ Conversación reiniciada. El próximo mensaje abrirá un hilo nuevo.")
             return
 
         if cmd == "/status":
@@ -327,7 +378,7 @@ class AgyBridge:
                 busy = chat_id in self._busy_chats
             conv = st["conversation_id"] or "(nueva)"
             model = st["model"] or "(por defecto)"
-            self.tg.send_text(
+            self._safe_send(
                 chat_id,
                 f"Estado: {'ocupado' if busy else 'libre'}\n"
                 f"agy: {self._agy_version()}\n"
@@ -340,28 +391,28 @@ class AgyBridge:
 
         if cmd == "/mode":
             if not arg:
-                self.tg.send_text(chat_id, f"Modo actual: {st['mode']}\nOpciones: {', '.join(VALID_MODES)}")
+                self._safe_send(chat_id, f"Modo actual: {st['mode']}\nOpciones: {', '.join(VALID_MODES)}")
                 return
             if arg not in VALID_MODES:
-                self.tg.send_text(chat_id, f"❌ Modo inválido. Usa uno de: {', '.join(VALID_MODES)}")
+                self._safe_send(chat_id, f"❌ Modo inválido. Usa uno de: {', '.join(VALID_MODES)}")
                 return
             self.store.update_chat(chat_id, mode=arg)
-            self.tg.send_text(chat_id, f"✅ Modo cambiado a: {arg}")
+            self._safe_send(chat_id, f"✅ Modo cambiado a: {arg}")
             return
 
         if cmd == "/model":
             if not arg:
-                self.tg.send_text(chat_id, f"Modelo actual: {st['model'] or '(por defecto)'}")
+                self._safe_send(chat_id, f"Modelo actual: {st['model'] or '(por defecto)'}")
                 return
             if arg.lower() in ("default", "reset", "none"):
                 self.store.update_chat(chat_id, model="")
-                self.tg.send_text(chat_id, "✅ Modelo restablecido al valor por defecto de agy.")
+                self._safe_send(chat_id, "✅ Modelo restablecido al valor por defecto de agy.")
                 return
-            if not MODEL_RE.match(arg):
-                self.tg.send_text(chat_id, "❌ Nombre de modelo no válido.")
+            if not MODEL_RE.fullmatch(arg):
+                self._safe_send(chat_id, "❌ Nombre de modelo no válido.")
                 return
             self.store.update_chat(chat_id, model=arg)
-            self.tg.send_text(chat_id, f"✅ Modelo fijado a: {arg}")
+            self._safe_send(chat_id, f"✅ Modelo fijado a: {arg}")
             return
 
         if cmd == "/models":
@@ -369,41 +420,39 @@ class AgyBridge:
                 out = subprocess.check_output(
                     [self.agy_bin, "models"],
                     cwd=self.workdir,
+                    env=self._sanitized_env(),
                     stderr=subprocess.STDOUT,
                     text=True,
                     timeout=20,
                 )
-                self.tg.send_text(chat_id, out.strip() or "(sin salida)")
+                self._safe_send(chat_id, out.strip() or "(sin salida)")
             except Exception as exc:
-                self.tg.send_text(chat_id, f"❌ Error listando modelos: {exc}")
+                self._safe_send(chat_id, f"❌ Error listando modelos: {exc}")
             return
 
         if cmd == "/cancel":
             with self._proc_lock:
                 killed = self._kill_locked(chat_id)
             if killed:
-                self.tg.send_text(chat_id, "🛑 Turno cancelado.")
+                self._safe_send(chat_id, "🛑 Turno cancelado.")
             else:
-                self.tg.send_text(chat_id, "No hay ningún turno en ejecución.")
+                self._safe_send(chat_id, "No hay ningún turno en ejecución.")
             return
 
-        self.tg.send_text(chat_id, f"Comando desconocido: {cmd}. Usa /help.")
+        self._safe_send(chat_id, f"Comando desconocido: {cmd}. Usa /help.")
 
     def _run_prompt(self, chat_id: int, prompt: str) -> None:
         st = self.store.get_chat(chat_id, self.default_mode, self.default_model)
         cmd = [
             self.agy_bin,
-            "--output-format",
-            "json",
-            "--mode",
-            st["mode"],
-            "--print-timeout",
-            self.print_timeout,
+            "--output-format=json",
+            f"--mode={st['mode']}",
+            f"--print-timeout={self.print_timeout}",
         ]
         if st["model"]:
-            cmd.extend(["--model", st["model"]])
+            cmd.append(f"--model={st['model']}")
         if st["conversation_id"]:
-            cmd.extend(["--conversation", st["conversation_id"]])
+            cmd.append(f"--conversation={st['conversation_id']}")
 
         typing_stop = threading.Event()
 
@@ -416,12 +465,11 @@ class AgyBridge:
         typer.start()
 
         proc: subprocess.Popen[str] | None = None
+        hard_timeout = self.timeout_seconds + 30
         try:
             with self._proc_lock:
                 if chat_id in self._cancelled_chats or self._stop.is_set():
                     return
-                env = os.environ.copy()
-                env.pop("TELEGRAM_BOT_TOKEN", None)
                 proc = subprocess.Popen(
                     cmd,
                     cwd=self.workdir,
@@ -429,16 +477,22 @@ class AgyBridge:
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
-                    env=env,
+                    env=self._sanitized_env(),
                     start_new_session=True,
                 )
                 self._active_procs[chat_id] = proc
 
-            stdout, stderr = proc.communicate(input=prompt)
-            rc = proc.returncode
+            try:
+                stdout, stderr = proc.communicate(input=prompt, timeout=hard_timeout)
+                rc = proc.returncode
+            except subprocess.TimeoutExpired:
+                with self._proc_lock:
+                    self._kill_locked(chat_id)
+                self._safe_send(chat_id, f"⏱️ Turno cancelado por watchdog ({hard_timeout}s).")
+                return
         except Exception as exc:
             log.exception("Failed launching agy")
-            self.tg.send_text(chat_id, f"❌ Error lanzando agy: {exc}")
+            self._safe_send(chat_id, f"❌ Error lanzando agy: {exc}")
             return
         finally:
             typing_stop.set()
@@ -455,19 +509,19 @@ class AgyBridge:
         parsed = parse_agy_json(stdout)
         if parsed:
             conv_id = str(parsed.get("conversation_id") or "")
-            if conv_id:
+            if conv_id and CONV_ID_RE.fullmatch(conv_id):
                 self.store.update_chat(chat_id, conversation_id=conv_id)
             status = str(parsed.get("status") or "")
             response = str(parsed.get("response") or "").strip()
             if rc == 0 and status in ("", "SUCCESS"):
-                self.tg.send_text(chat_id, response or "(respuesta vacía)")
+                self._safe_send(chat_id, response or "(respuesta vacía)")
                 return
             err_msg = response or stderr.strip()[:600] or f"exit={rc} status={status}"
-            self.tg.send_text(chat_id, f"⚠️ agy terminó con estado {status or rc}:\n{err_msg}")
+            self._safe_send(chat_id, f"⚠️ agy terminó con estado {status or rc}:\n{err_msg}")
             return
 
         err_tail = (stderr or stdout).strip()[-800:]
-        self.tg.send_text(
+        self._safe_send(
             chat_id,
             f"❌ Error ejecutando agy (exit={rc}). Si el hilo anterior falló, usa /new.\n{err_tail}",
         )
@@ -482,27 +536,34 @@ class AgyBridge:
             self.default_mode,
         )
         backoff = 2
-        while not self._stop.is_set():
-            offset = self.store.get_offset()
-            try:
-                res = self.tg.call(
-                    "getUpdates",
-                    {"offset": offset, "timeout": 30, "allowed_updates": ["message"]},
-                    timeout=40,
-                )
-                backoff = 2
-                for upd in res.get("result", []):
-                    upd_id = int(upd["update_id"])
-                    self.store.set_offset(upd_id + 1)
-                    msg = upd.get("message")
-                    if isinstance(msg, dict):
-                        self.handle_message(msg)
-            except Exception as exc:
-                if self._stop.is_set():
-                    break
-                log.warning("Polling error (retry in %ss): %s", backoff, exc)
-                self._stop.wait(backoff)
-                backoff = min(backoff * 2, 30)
+        try:
+            while not self._stop.is_set():
+                offset = self.store.get_offset()
+                try:
+                    res = self.tg.call(
+                        "getUpdates",
+                        {"offset": offset, "timeout": 15, "allowed_updates": ["message"]},
+                        timeout=25,
+                    )
+                    backoff = 2
+                    for upd in res.get("result", []):
+                        upd_id = int(upd["update_id"])
+                        self.store.set_offset(upd_id + 1)
+                        msg = upd.get("message")
+                        if isinstance(msg, dict):
+                            try:
+                                self.handle_message(msg)
+                            except Exception as exc:
+                                log.exception("Unhandled error processing update %s: %s", upd_id, exc)
+                except Exception as exc:
+                    if self._stop.is_set():
+                        break
+                    log.warning("Polling error (retry in %ss): %s", backoff, exc)
+                    self._stop.wait(backoff)
+                    backoff = min(backoff * 2, 30)
+        finally:
+            log.info("Shutting down bridge and active workers...")
+            self.shutdown()
 
 
 def main() -> int:
@@ -517,8 +578,8 @@ def main() -> int:
     allowed_raw = os.environ.get("TELEGRAM_ALLOWED_USERS", "").strip()
     try:
         allowed_users = parse_allowed_ids(allowed_raw)
-    except ValueError:
-        log.error("TELEGRAM_ALLOWED_USERS inválido: %r", allowed_raw)
+    except ValueError as exc:
+        log.error("TELEGRAM_ALLOWED_USERS inválido: %s", exc)
         return EX_CONFIG
     if not allowed_users:
         log.error("TELEGRAM_ALLOWED_USERS está vacío; se requiere al menos un user_id.")
@@ -530,9 +591,23 @@ def main() -> int:
         return EX_CONFIG
 
     agy_bin = os.environ.get("AGY_BIN", "/usr/local/bin/agy").strip()
+    if not os.path.isfile(agy_bin) or not os.access(agy_bin, os.X_OK):
+        log.error("AGY_BIN no ejecutable: %r", agy_bin)
+        return EX_CONFIG
+
+    print_timeout = os.environ.get("AGY_PRINT_TIMEOUT", "300s").strip()
+    try:
+        timeout_seconds = parse_timeout_seconds(print_timeout)
+    except ValueError as exc:
+        log.error("%s", exc)
+        return EX_CONFIG
+
     workdir = os.environ.get("AGY_WORKDIR", "/home/<TU_USUARIO>").strip()
     default_model = os.environ.get("AGY_DEFAULT_MODEL", "").strip()
-    print_timeout = os.environ.get("AGY_PRINT_TIMEOUT", "300s").strip()
+    if default_model and not MODEL_RE.fullmatch(default_model):
+        log.error("AGY_DEFAULT_MODEL inválido: %r", default_model)
+        return EX_CONFIG
+
     state_file = Path(
         os.environ.get("AGY_STATE_FILE", "/home/<TU_USUARIO>/.local/state/agy-telegram-bot/state.json")
     )
@@ -548,11 +623,11 @@ def main() -> int:
         default_mode=default_mode,
         default_model=default_model,
         print_timeout=print_timeout,
+        timeout_seconds=timeout_seconds,
     )
 
-    def _on_signal(signum: int, _frame: Any) -> None:
-        log.info("Received signal %s, shutting down cleanly...", signum)
-        bridge.stop()
+    def _on_signal(_signum: int, _frame: Any) -> None:
+        bridge.request_stop()
 
     signal.signal(signal.SIGTERM, _on_signal)
     signal.signal(signal.SIGINT, _on_signal)
