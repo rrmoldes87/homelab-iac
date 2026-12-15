@@ -1,0 +1,34 @@
+{
+  "description": "Declarative Uptime Kuma daily maintenance window for Arcane auto-update services (04:00-05:00 Europe/Madrid)",
+  "maintenances": [
+    {
+      "title": "Arcane Auto-Update (ventana diaria)",
+      "description": "Ventana diaria para auto-actualizaciones de contenedores gestionadas por Arcane (04:00-05:00 Europe/Madrid).",
+      "strategy": "cron",
+      "cron": "0 4 * * *",
+      "duration_seconds": 3600,
+      "timezone": "Europe/Madrid",
+      "active": 1,
+      "monitors": [
+        "Nextcloud",
+        "Jellyfin",
+        "Jellyseerr",
+        "Sonarr",
+        "Radarr",
+        "Lidarr",
+        "Bazarr",
+        "Prowlarr",
+        "qBittorrent",
+        "Paperless-ngx",
+        "NetAlertX",
+        "Actual Budget",
+        "Mealie Recetas",
+        "Audiobookshelf",
+        "Stirling-PDF",
+        "SearXNG Búsqueda",
+        "IT-Tools Dev",
+        "Romifleur Retro Games"
+      ]
+    }
+  ]
+}
