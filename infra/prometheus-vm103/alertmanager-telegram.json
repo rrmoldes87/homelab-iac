@@ -2,6 +2,22 @@
   "global": {
     "resolve_timeout": "5m"
   },
+  "mute_time_intervals": [
+    {
+      "name": "backup-window",
+      "time_intervals": [
+        {
+          "times": [
+            {
+              "start_time": "03:00",
+              "end_time": "04:30"
+            }
+          ],
+          "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        }
+      ]
+    }
+  ],
   "route": {
     "receiver": "local-null",
     "group_by": [
@@ -26,7 +42,8 @@
         "matchers": [
           "notify_approved=\"true\"",
           "alertname=~\"ProductionTraefikUnavailable|ProductionDailyBackupStale|ProductionDailyBackupMissing|AppNativeHealthFailed|PBSLastBackupTaskFailed|MonitoringTargetDown|AggregateCollectorFailed|FilesystemSpaceLow|ThinPoolCapacityHigh|StorageHealthFailed|TrueNASPoolUnhealthy|TrueNASPoolCapacityHigh|TrueNASActiveCriticalAlerts|TrueNASLatestSMARTTestFailed|HostMemoryUsageHigh|TraefikHigh5xxRate|ProxmoxStorageUsageHigh|OPNsenseHighCPU|OPNsenseHighMemory|ContainerMemoryNearLimit|TLSCertificateExpiringSoon|CriticalHTTPSProbeFailed|DNSVIPResolutionFailed|TraefikBackupDown|VictoriaLogsIngestionStalled\""
-        ]
+        ],
+        "mute_time_intervals": ["backup-window"]
       }
     ]
   },
