@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bounded, read-only aggregate exporter. Never reads messages/prompts or exports identities."""
-import concurrent.futures,hashlib,http.client,http.server,json,os,pathlib,shlex,sqlite3,ssl,subprocess,threading,time,urllib.request,base64
+import concurrent.futures,hashlib,http.client,http.server,json,os,pathlib,shlex,sqlite3,ssl,struct,subprocess,threading,time,urllib.request,base64
 HOME=pathlib.Path('/home/<TU_USUARIO>'); PRIVATE=HOME/'.config/homelab-monitoring'; KEY=HOME/'.ssh/proxmox_homelab_ed25519'
 SSH=['ssh','-F','/dev/null','-i',str(KEY),'-o','IdentitiesOnly=yes','-o','BatchMode=yes','-o','ConnectTimeout=8']
 def run(cmd):return subprocess.check_output(cmd,text=True,timeout=80)
@@ -165,16 +165,101 @@ def pbs():
    row=max(rows,key=lambda r:r['endtime']);out+=metric('homelab_pbs_last_task_timestamp_seconds',row['endtime'],kind=kind)+metric('homelab_pbs_last_task_success',row.get('status')=='OK',kind=kind)
  return out
 
-def truenas_request(path):
+TRUENAS_RPC={
+ 'pool':'pool.query','disk':'disk.query','alert/list':'alert.list','replication':'replication.query',
+ 'pool/snapshottask':'pool.snapshottask.query','cloudsync':'cloudsync.query','smart/test':'smart.test.query',
+ 'smart/test/results':'smart.test.results','pool/scrub':'pool.scrub.query','rsynctask':'rsynctask.query',
+ 'system/version':'system.version',
+}
+TRUENAS_OPTIONAL_MISSING={'smart/test','smart/test/results'}
+TRUENAS_MAX_WS_BYTES=16*1024*1024
+
+def _ws_send(sock,payload,opcode=0x1):
+ data=payload if isinstance(payload,bytes) else json.dumps(payload).encode()
+ mask=os.urandom(4); ln=len(data); hdr=bytearray([0x80|opcode])
+ if ln<126:hdr.append(0x80|ln)
+ elif ln<65536:hdr.append(0x80|126);hdr+=struct.pack('!H',ln)
+ else:hdr.append(0x80|127);hdr+=struct.pack('!Q',ln)
+ sock.sendall(bytes(hdr)+mask+bytes(b^mask[i&3] for i,b in enumerate(data)))
+
+def truenas_rpc_batch(paths):
  # Per-host pinned TLS: reject a changed certificate before sending credentials.
+ deadline=time.monotonic()+30
  conn=http.client.HTTPSConnection('192.168.1.157',timeout=15,context=ssl._create_unverified_context());conn.connect()
  try:
-  if hashlib.sha256(conn.sock.getpeercert(binary_form=True)).hexdigest()!=(PRIVATE/'truenas.sha256').read_text().strip():raise ValueError('TLS pin changed')
+  if hashlib.sha256(conn.sock.getpeercert(binary_form=True)).hexdigest()!=(PRIVATE/'truenas.sha256').read_text().strip().lower():raise ValueError('TLS pin changed')
+  ws_key=base64.b64encode(os.urandom(16)).decode()
+  conn.sock.sendall(('GET /api/current HTTP/1.1\r\nHost: 192.168.1.157\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: '+ws_key+'\r\nSec-WebSocket-Version: 13\r\n\r\n').encode())
+  buf=bytearray()
+  while b'\r\n\r\n' not in buf:
+   if time.monotonic()>deadline:raise ValueError('TrueNAS WS timeout')
+   chunk=conn.sock.recv(4096)
+   if not chunk or len(buf)+len(chunk)>65536:raise ValueError('TrueNAS WS handshake failed')
+   buf.extend(chunk)
+  sep=buf.index(b'\r\n\r\n')
+  raw_hdr=bytes(buf[:sep]); del buf[:sep+4]
+  lines=raw_hdr.decode('latin1').split('\r\n')
+  expected_accept=base64.b64encode(hashlib.sha1((ws_key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest()).decode()
+  hdrs={k.lower():v.strip() for k,v in (l.split(':',1) for l in lines[1:] if ':' in l)}
+  if lines[0].split(' ',2)[1:2]!=['101'] or hdrs.get('upgrade','').lower()!='websocket' or hdrs.get('sec-websocket-accept')!=expected_accept:raise ValueError('TrueNAS WS handshake rejected')
+  def recv_exact(n):
+   while len(buf)<n:
+    if time.monotonic()>deadline:raise ValueError('TrueNAS WS timeout')
+    chunk=conn.sock.recv(65536)
+    if not chunk:raise ValueError('TrueNAS WS closed')
+    buf.extend(chunk)
+   out=bytes(buf[:n]); del buf[:n]
+   return out
+  def ws_recv_json():
+   chunks=[]; total=0; in_msg=False
+   for _ in range(1024):
+    if time.monotonic()>deadline:raise ValueError('TrueNAS WS timeout')
+    b1,b2=recv_exact(2); fin=bool(b1&0x80); op=b1&0x0f; masked=bool(b2&0x80); ln=b2&0x7f
+    if b1&0x70:raise ValueError('TrueNAS WS unsupported RSV')
+    if ln==126:ln=struct.unpack('!H',recv_exact(2))[0]
+    elif ln==127:ln=struct.unpack('!Q',recv_exact(8))[0]
+    if op>=0x8 and (not fin or ln>125):raise ValueError('TrueNAS WS invalid control frame')
+    if ln>TRUENAS_MAX_WS_BYTES:raise ValueError('TrueNAS WS frame too large')
+    mask=recv_exact(4) if masked else b''
+    payload=recv_exact(ln)
+    if masked:payload=bytes(b^mask[i&3] for i,b in enumerate(payload))
+    if op==0x9:_ws_send(conn.sock,payload,0xa);continue
+    if op==0xa:continue
+    if op==0x8:raise ValueError('TrueNAS WS closed')
+    if op in (0x1,0x2):chunks=[payload];total=len(payload);in_msg=True
+    elif op==0x0 and in_msg:
+     total+=len(payload)
+     if total>TRUENAS_MAX_WS_BYTES:raise ValueError('TrueNAS WS message too large')
+     chunks.append(payload)
+    else:raise ValueError('TrueNAS WS unexpected frame')
+    if fin and in_msg:return json.loads(b''.join(chunks))
+   raise ValueError('TrueNAS WS frame limit exceeded')
+  def rpc(req_id,method,params=None):
+   _ws_send(conn.sock,{'jsonrpc':'2.0','id':req_id,'method':method,'params':params or []})
+   for _ in range(64):
+    msg=ws_recv_json()
+    if isinstance(msg,dict) and msg.get('id')==req_id:return msg
+   raise ValueError('TrueNAS RPC response missing')
   key=(HOME/'.config/homelab-credentials/truenas-api-key').read_text().strip()
-  conn.request('GET','/api/v2.0/'+path,headers={'Authorization':'Bearer '+key});r=conn.getresponse()
-  if r.status!=200:raise ValueError('TrueNAS API unavailable')
-  return json.loads(r.read())
+  auth=rpc(1,'auth.login_with_api_key',[key])
+  if auth.get('result') is not True:raise ValueError('TrueNAS API unavailable')
+  out={}
+  for idx,path in enumerate(paths,2):
+   res=rpc(idx,TRUENAS_RPC.get(path,path.replace('/','.')))
+   if res.get('error') is not None:
+    err=res['error'] if isinstance(res['error'],dict) else {}
+    if path in TRUENAS_OPTIONAL_MISSING and (err.get('code')==-32601 or 'Method does not exist' in str(err.get('message',''))):
+     out[path]=[]
+    else:raise ValueError('TrueNAS API unavailable')
+   elif 'result' in res:out[path]=res['result']
+   else:raise ValueError('TrueNAS API unavailable')
+  try:_ws_send(conn.sock,b'',0x8)
+  except Exception:pass
+  return out
  finally:conn.close()
+
+def truenas_request(path):
+ return truenas_rpc_batch([path])[path]
 
 def truenas_metrics(data):
  out=''
@@ -208,7 +293,7 @@ def truenas_metrics(data):
  return out
 
 def truenas():
- return truenas_metrics({p:truenas_request(p) for p in ('pool','disk','alert/list','replication','pool/snapshottask','cloudsync','smart/test','smart/test/results','pool/scrub','rsynctask')})
+ return truenas_metrics(truenas_rpc_batch(('pool','disk','alert/list','replication','pool/snapshottask','cloudsync','smart/test','smart/test/results','pool/scrub','rsynctask')))
 
 def native_apps():
  code=pathlib.Path(__file__).with_name('native_health.py').read_text()
