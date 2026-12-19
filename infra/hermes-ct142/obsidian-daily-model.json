@@ -1,9 +1,10 @@
 {
   "job_id": "5c08ab0e41e9",
   "name": "obsidian_daily_review",
-  "model": "minimaxai/minimax-m3.1-flash",
-  "provider": "nvidia",
-  "apply_command": "hermes cron edit 5c08ab0e41e9 --model minimaxai/minimax-m3.1-flash --provider nvidia",
+  "pinned": false,
+  "model": null,
+  "provider": null,
+  "apply_command": "hermes cron edit 5c08ab0e41e9 --unpin",
   "verify_command": "hermes cron run 5c08ab0e41e9",
   "preserve": [
     "prompt",
@@ -13,8 +14,10 @@
     "workdir"
   ],
   "verification": {
-    "date": "2026-12-11",
-    "status": "configured_after_codex_retirement",
-    "note": "Migrated to NVIDIA NIM minimaxai/minimax-m3.1-flash (1M ctx, tool calling verified)"
+    "date": "2026-12-19",
+    "run_id": "ca513db8a3b14e308ca05c723cce8591",
+    "status": "ok",
+    "delivery": "delivered",
+    "note": "Unpinned from nvidia/minimaxai/minimax-m3.1-flash (DEGRADED/unresponsive on NVIDIA NIM) to follow main model + fallback_providers; verified fallback to nvidia/nemotron-3.5-super-vl-120b-a12b."
   }
 }
