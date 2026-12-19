@@ -1,6 +1,7 @@
 sources:
   docker_logs:
     type: docker_logs
+    docker_host: "http://homelab-socket-proxy:2375"
     exclude_containers:
       - homelab-vector-logs
 

@@ -50,7 +50,8 @@
       "autoUpdateInterval": "30 4 * * *",
       "scheduledPruneInterval": "10 5 * * *",
       "autoUpdateExcludedContainers": [
-        "ops-arcane"
+        "ops-arcane",
+        "ops-socket-proxy"
       ]
     },
     "homelab-apps": {
@@ -96,7 +97,8 @@
         "homelab-ntfy-production-ntfy-1",
         "homelab-monitoring-prometheus-1",
         "homelab-monitoring-alertmanager-1",
-        "homelab-monitoring-grafana-1"
+        "homelab-monitoring-grafana-1",
+        "homelab-socket-proxy"
       ]
     },
     "ai-llm-hub": {
