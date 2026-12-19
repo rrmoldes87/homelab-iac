@@ -1,0 +1,60 @@
+[OPTIONS]
+
+enable: 1
+policy_in: DROP
+policy_out: ACCEPT
+
+# Explicit admin IPSET (never auto-populated with local_network 192.168.1.0/24)
+[IPSET admin_hosts]
+
+192.168.1.75 # <TU_WORKSTATION> workstation
+192.168.1.77 # pi-backup
+192.168.1.78 # pixel-7-pro
+192.168.1.143 # pikvm out-of-band
+192.168.1.150 # laptop workstation
+192.168.1.152 # ct109 tailscale subnet router
+192.168.1.155 # ct142 hermes-agent & homelab-metrics
+192.168.1.156 # ct143 dev-workspace
+192.168.1.200 # jupiter
+192.168.1.210 # saturno
+192.168.1.220 # urano vmbr0
+192.168.1.221 # urano vmbr1
+100.64.0.0/10 # tailscale CGNAT
+
+# Inter-node cluster communication
+[IPSET proxmox_nodes]
+
+192.168.1.200 # jupiter
+192.168.1.210 # saturno
+192.168.1.220 # urano vmbr0
+192.168.1.221 # urano vmbr1
+
+# Read-only/proxy/monitoring clients allowed to :8006 ONLY (no SSH)
+[IPSET pve_api_clients]
+
+192.168.1.92 # vm103 compose-core (Gatus/Prometheus)
+192.168.1.96 # ct148 traefik master
+192.168.1.97 # ct151 homelab-ops (Beszel/Scrutiny/Arcane)
+192.168.1.98 # ct152 traefik backup
+192.168.1.146 # ct100 pve-exporter urano
+192.168.1.159 # ct110 glance
+192.168.1.163 # vm107 haos
+192.168.1.176 # ct113 pbs
+192.168.1.212 # ct122 uptime-kuma
+192.168.1.215 # ct102 pve-exporter jupiter
+192.168.1.216 # ct101 pve-exporter saturno
+
+[RULES]
+
+IN ACCEPT -source +dc/proxmox_nodes -log nolog # Full inter-node PVE cluster traffic
+IN ACCEPT -source +dc/admin_hosts -p tcp -dport 22 -log nolog # SSH from admin hosts only
+IN ACCEPT -source +dc/admin_hosts -p tcp -dport 8006 -log nolog # WebUI/API from admin hosts
+IN ACCEPT -source +dc/admin_hosts -p tcp -dport 3128 -log nolog # SPICE from admin hosts
+IN ACCEPT -source +dc/admin_hosts -p tcp -dport 5900:5999 -log nolog # VNC from admin hosts
+IN ACCEPT -source +dc/pve_api_clients -p tcp -dport 8006 -log nolog # PVE WebUI/API from trusted proxies & monitors
+IN ACCEPT -source 192.168.1.92 -p tcp -dport 9100 -log nolog # Prometheus node_exporter scrape from VM103
+IN ACCEPT -source 192.168.1.0/24 -p icmp -log nolog # LAN ICMP diagnostics
+IN DROP -source 192.168.1.0/24 -p tcp -dport 22 -log nolog # Block non-admin LAN SSH before PVE auto-management
+IN DROP -source 192.168.1.0/24 -p tcp -dport 8006 -log nolog # Block non-admin LAN WebUI/API
+IN DROP -source 192.168.1.0/24 -p tcp -dport 3128 -log nolog # Block non-admin LAN SPICE
+IN DROP -source 192.168.1.0/24 -p tcp -dport 5900:5999 -log nolog # Block non-admin LAN VNC
