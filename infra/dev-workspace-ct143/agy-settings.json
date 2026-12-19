@@ -1,0 +1,21 @@
+{
+  "colorScheme": "solarized dark",
+  "trustedWorkspaces": [
+    "/home/<TU_USUARIO>",
+    "/home/<TU_USUARIO>/scripts"
+  ],
+  "permissions": {
+    "allow": [
+      "command(ssh)",
+      "command(scp)",
+      "command(rsync)",
+      "command(sftp)",
+      "command(git)",
+      "command(curl)",
+      "command(rtk)"
+    ],
+    "ask": [
+      "command(rtk proxy)"
+    ]
+  }
+}

@@ -18,17 +18,27 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
 EX_CONFIG = 78
-VALID_MODES = ("plan", "accept-edits", "auto")
+DEFAULT_MODES = ("plan", "accept-edits", "auto")
+VALID_MODES = ("plan", "accept-edits", "auto", "bypass")
+BYPASS_TTL_SECONDS = 900
 MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")
 CONV_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 TIMEOUT_RE = re.compile(r"^(\d+)([smh])$")
 TELEGRAM_MAX_LEN = 4000
+PERM_HINT_RE = re.compile(r"(permission|soft-deny|confirmation|denied|unsandboxed|sandbox)", re.IGNORECASE)
+SECRET_PATTERNS = (
+    (re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1<REDACTED>"),
+    (re.compile(r"(?i)((?:api[_-]?key|token|secret|password|passwd|auth)\s*[:=]\s*[\"']?)[^\s\"',;}{]+"), r"\1<REDACTED>"),
+    (re.compile(r"(https?://[^/\s:@]+:)[^/\s@]+(@)"), r"\1<REDACTED>\2"),
+    (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"), "<REDACTED_PRIVATE_KEY>"),
+)
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO").upper(),
@@ -41,6 +51,13 @@ def redact_secret(text: str, secret: str) -> str:
     if secret and secret in text:
         return text.replace(secret, "<REDACTED>")
     return text
+
+
+def sanitize_diagnostics(text: str) -> str:
+    out = text
+    for pattern, repl in SECRET_PATTERNS:
+        out = pattern.sub(repl, out)
+    return out
 
 
 def parse_timeout_seconds(spec: str) -> int:
@@ -109,6 +126,44 @@ def parse_agy_json(stdout: str) -> dict[str, Any] | None:
     return None
 
 
+def format_agy_result(
+    parsed: dict[str, Any] | None,
+    rc: int,
+    stdout: str,
+    stderr: str,
+) -> str:
+    stderr_clean = sanitize_diagnostics(stderr.strip())
+    stdout_clean = sanitize_diagnostics(stdout.strip())
+    stderr_tail = stderr_clean[-800:]
+
+    if parsed is not None:
+        status = str(parsed.get("status") or "")
+        response = str(parsed.get("response") or "").strip()
+        raw_err = parsed.get("error")
+        if isinstance(raw_err, (dict, list)):
+            error_field = sanitize_diagnostics(json.dumps(raw_err, ensure_ascii=False))[:800]
+        else:
+            error_field = sanitize_diagnostics(str(raw_err or "").strip())[:800]
+        if rc == 0 and status in ("", "SUCCESS"):
+            if response:
+                return response
+            detail = error_field or stderr_tail
+            if detail:
+                if PERM_HINT_RE.search(detail):
+                    return (
+                        "⚠️ agy devolvió respuesta vacía por bloqueo de permisos en modo headless:\n"
+                        f"{detail}\n\n"
+                        "Si necesitas aprobar todo temporalmente (15 min), usa /mode bypass."
+                    )
+                return f"⚠️ agy devolvió respuesta vacía:\n{detail}"
+            return "(respuesta vacía)"
+        err_msg = response or error_field or stderr_tail or f"exit={rc} status={status}"
+        return f"⚠️ agy terminó con estado {status or rc}:\n{err_msg}"
+
+    err_tail = (stderr_clean or stdout_clean)[-800:]
+    return f"❌ Error ejecutando agy (exit={rc}). Si el hilo anterior falló, usa /new.\n{err_tail}"
+
+
 class StateStore:
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -156,7 +211,7 @@ class StateStore:
             if conv_id and not CONV_ID_RE.fullmatch(conv_id):
                 conv_id = ""
             mode = str(c.get("mode", default_mode) or default_mode)
-            if mode not in VALID_MODES:
+            if mode not in DEFAULT_MODES:
                 mode = default_mode
             model = str(c.get("model", default_model))
             if model and not MODEL_RE.fullmatch(model):
@@ -237,7 +292,24 @@ class AgyBridge:
         self._busy_chats: set[int] = set()
         self._active_procs: dict[int, subprocess.Popen[str]] = {}
         self._cancelled_chats: set[int] = set()
+        self._bypass_until: dict[int, float] = {}
         self._workers: list[threading.Thread] = []
+
+    def _effective_mode(self, chat_id: int, stored_mode: str) -> tuple[str, int]:
+        with self._proc_lock:
+            exp = self._bypass_until.get(chat_id, 0.0)
+            now = time.monotonic()
+            if exp > now:
+                return "bypass", int(exp - now)
+            if exp:
+                self._bypass_until.pop(chat_id, None)
+                log.info("Temporary bypass mode expired for chat=%s; reverting to %s", chat_id, stored_mode)
+        return stored_mode, 0
+
+    def _clear_bypass(self, chat_id: int, reason: str) -> None:
+        with self._proc_lock:
+            if self._bypass_until.pop(chat_id, None) is not None:
+                log.info("Disabled temporary bypass mode for chat=%s (%s)", chat_id, reason)
 
     def _sanitized_env(self) -> dict[str, str]:
         env = os.environ.copy()
@@ -357,7 +429,7 @@ class AgyBridge:
                 "Comandos:\n"
                 "• /new — iniciar nueva conversación\n"
                 "• /status — estado actual, modo, modelo y versión\n"
-                "• /mode [plan|accept-edits|auto] — ver o cambiar permisos\n"
+                "• /mode [plan|accept-edits|auto|bypass] — ver o cambiar permisos (bypass: temporal 15m)\n"
                 "• /model [nombre|default] — ver o fijar modelo\n"
                 "• /models — listar modelos disponibles\n"
                 "• /cancel — cancelar turno en ejecución",
@@ -369,6 +441,7 @@ class AgyBridge:
                 if chat_id in self._busy_chats:
                     self._safe_send(chat_id, "⏳ Hay un turno activo. Usa /cancel antes de /new.")
                     return
+            self._clear_bypass(chat_id, "/new")
             self.store.update_chat(chat_id, conversation_id="")
             self._safe_send(chat_id, "✅ Conversación reiniciada. El próximo mensaje abrirá un hilo nuevo.")
             return
@@ -376,13 +449,15 @@ class AgyBridge:
         if cmd == "/status":
             with self._proc_lock:
                 busy = chat_id in self._busy_chats
+            eff_mode, bypass_rem = self._effective_mode(chat_id, st["mode"])
+            mode_label = f"bypass (expira en {bypass_rem}s; base: {st['mode']})" if eff_mode == "bypass" else eff_mode
             conv = st["conversation_id"] or "(nueva)"
             model = st["model"] or "(por defecto)"
             self._safe_send(
                 chat_id,
                 f"Estado: {'ocupado' if busy else 'libre'}\n"
                 f"agy: {self._agy_version()}\n"
-                f"Modo: {st['mode']}\n"
+                f"Modo: {mode_label}\n"
                 f"Modelo: {model}\n"
                 f"Conversación: {conv}\n"
                 f"Timeout: {self.print_timeout}",
@@ -390,14 +465,28 @@ class AgyBridge:
             return
 
         if cmd == "/mode":
+            eff_mode, bypass_rem = self._effective_mode(chat_id, st["mode"])
             if not arg:
-                self._safe_send(chat_id, f"Modo actual: {st['mode']}\nOpciones: {', '.join(VALID_MODES)}")
+                extra = f" (expira en {bypass_rem}s)" if eff_mode == "bypass" else ""
+                self._safe_send(chat_id, f"Modo actual: {eff_mode}{extra}\nOpciones: {', '.join(VALID_MODES)}")
                 return
-            if arg not in VALID_MODES:
+            mode_arg = arg.lower()
+            if mode_arg not in VALID_MODES:
                 self._safe_send(chat_id, f"❌ Modo inválido. Usa uno de: {', '.join(VALID_MODES)}")
                 return
-            self.store.update_chat(chat_id, mode=arg)
-            self._safe_send(chat_id, f"✅ Modo cambiado a: {arg}")
+            if mode_arg == "bypass":
+                with self._proc_lock:
+                    self._bypass_until[chat_id] = time.monotonic() + BYPASS_TTL_SECONDS
+                log.warning("Enabled temporary bypass mode for chat=%s (ttl=%ss)", chat_id, BYPASS_TTL_SECONDS)
+                self._safe_send(
+                    chat_id,
+                    f"✅ Modo bypass temporal activado ({BYPASS_TTL_SECONDS // 60} min, --dangerously-skip-permissions). "
+                    "No se persiste en disco y se revierte con /mode auto, /new o al expirar.",
+                )
+            else:
+                self._clear_bypass(chat_id, f"/mode {mode_arg}")
+                self.store.update_chat(chat_id, mode=mode_arg)
+                self._safe_send(chat_id, f"✅ Modo cambiado a: {mode_arg}")
             return
 
         if cmd == "/model":
@@ -441,18 +530,27 @@ class AgyBridge:
 
         self._safe_send(chat_id, f"Comando desconocido: {cmd}. Usa /help.")
 
-    def _run_prompt(self, chat_id: int, prompt: str) -> None:
-        st = self.store.get_chat(chat_id, self.default_mode, self.default_model)
+    def _build_cmd(self, st: dict[str, str]) -> list[str]:
         cmd = [
             self.agy_bin,
             "--output-format=json",
-            f"--mode={st['mode']}",
             f"--print-timeout={self.print_timeout}",
         ]
+        if st["mode"] == "bypass":
+            cmd.append("--dangerously-skip-permissions")
+        else:
+            cmd.append(f"--mode={st['mode']}")
         if st["model"]:
             cmd.append(f"--model={st['model']}")
         if st["conversation_id"]:
             cmd.append(f"--conversation={st['conversation_id']}")
+        return cmd
+
+    def _run_prompt(self, chat_id: int, prompt: str) -> None:
+        st = self.store.get_chat(chat_id, self.default_mode, self.default_model)
+        eff_mode, _ = self._effective_mode(chat_id, st["mode"])
+        run_state = dict(st, mode=eff_mode)
+        cmd = self._build_cmd(run_state)
 
         typing_stop = threading.Event()
 
@@ -511,20 +609,7 @@ class AgyBridge:
             conv_id = str(parsed.get("conversation_id") or "")
             if conv_id and CONV_ID_RE.fullmatch(conv_id):
                 self.store.update_chat(chat_id, conversation_id=conv_id)
-            status = str(parsed.get("status") or "")
-            response = str(parsed.get("response") or "").strip()
-            if rc == 0 and status in ("", "SUCCESS"):
-                self._safe_send(chat_id, response or "(respuesta vacía)")
-                return
-            err_msg = response or stderr.strip()[:600] or f"exit={rc} status={status}"
-            self._safe_send(chat_id, f"⚠️ agy terminó con estado {status or rc}:\n{err_msg}")
-            return
-
-        err_tail = (stderr or stdout).strip()[-800:]
-        self._safe_send(
-            chat_id,
-            f"❌ Error ejecutando agy (exit={rc}). Si el hilo anterior falló, usa /new.\n{err_tail}",
-        )
+        self._safe_send(chat_id, format_agy_result(parsed, rc, stdout, stderr))
 
     def run_forever(self) -> None:
         me = self.tg.call("getMe", timeout=15).get("result", {})
@@ -586,8 +671,8 @@ def main() -> int:
         return EX_CONFIG
 
     default_mode = os.environ.get("AGY_DEFAULT_MODE", "auto").strip()
-    if default_mode not in VALID_MODES:
-        log.error("AGY_DEFAULT_MODE inválido (%r); usa uno de %s", default_mode, VALID_MODES)
+    if default_mode not in DEFAULT_MODES:
+        log.error("AGY_DEFAULT_MODE inválido (%r); usa uno de %s", default_mode, DEFAULT_MODES)
         return EX_CONFIG
 
     agy_bin = os.environ.get("AGY_BIN", "/usr/local/bin/agy").strip()
