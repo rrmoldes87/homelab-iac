@@ -178,14 +178,15 @@
     "immich-standalone": {
       "autoUpdate": "false",
       "autoUpdateInterval": "45 4 * * *",
-      "scheduledPruneInterval": "21 5 * * *",
+      "scheduledPruneInterval": "0 6 * * *",
       "autoUpdateExcludedContainers": [
         "homelab-arcane-agent",
         "immich-rehearsal-db-1",
         "immich-rehearsal-redis-1",
         "immich-rehearsal-server-1",
         "immich-rehearsal-machine-learning-1"
-      ]
+      ],
+      "pruneImageMode": "dangling"
     }
   }
 }
